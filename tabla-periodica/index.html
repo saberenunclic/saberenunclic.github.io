@@ -104,7 +104,7 @@ if (!window.storage) {
    Datos por elemento:
    [Z, símbolo, nombre, categoría, año(null=antigüedad), descubridor,
     nacionalidad (texto), lugar (texto), paísStat, nacionalidadStat,
-    natural(bool), abundancia corteza mg/kg (null=sintético), etimología]
+    natural(bool), abundancia en la corteza mg/kg (null=sintético), etimología]
    ───────────────────────────────────────────────────────────── */
 
 const CATS = ["Metal alcalino", "Metal alcalinotérreo", "Metal de transición", "Metal postransicional", "Metaloide", "No metal", "Halógeno", "Gas noble", "Lantánido", "Actínido"];
@@ -125,6 +125,47 @@ const ELEMENTS = D.map(e => ({
   ab: e[11],
   etim: e[12]
 }));
+
+/* ── Abundancia en distintos lugares (mg por kg, en masa) ─────────
+   corteza: CRC Handbook (dato propio de cada elemento, columna 11 de D)
+   tierra:  Tierra completa (núcleo + manto + corteza), W. F. McDonough (2005);
+            Cu, Zn y Ga de McDonough (1998)
+   mar:     agua de mar, CRC Handbook
+   aire:    aire seco, NOAA y Trenberth & Guillemot; fracción molar convertida a masa
+   sol:     sistema solar, Kaye & Laby; átomos por átomo de silicio convertidos a masa
+   humano:  adulto de 70 kg, J. Emsley, The Elements (1998)
+   ───────────────────────────────────────────────────────────── */
+const AB_EXTRA = {"tierra":{"1":260.0,"3":1.1,"4":0.05,"5":0.2,"6":730.0,"7":25.0,"8":297000.0,"9":10.0,"11":1800.0,"12":154000.0,"13":15900.0,"14":161000.0,"15":715.0,"16":6350.0,"17":76.0,"19":160.0,"20":17100.0,"21":10.9,"22":810.0,"23":105.0,"24":4700.0,"25":800.0,"26":320000.0,"27":880.0,"28":18200.0,"29":60.0,"30":40.0,"31":3.0,"32":7.0,"33":1.7,"34":2.7,"35":0.3,"37":0.4,"38":13.0,"39":2.9,"40":7.1,"41":0.44,"42":1.7,"44":1.3,"45":0.24,"46":1.0,"47":0.05,"48":0.08,"49":0.007,"50":0.25,"51":0.05,"52":0.3,"53":0.05,"55":0.035,"56":4.5,"57":0.44,"58":1.13,"59":0.17,"60":0.84,"62":0.27,"63":0.1,"64":0.37,"65":0.067,"66":0.46,"67":0.1,"68":0.3,"69":0.046,"70":0.3,"71":0.046,"72":0.19,"73":0.025,"74":0.17,"75":0.075,"76":0.9,"77":0.9,"78":1.9,"79":0.16,"80":0.02,"81":0.012,"82":0.23,"83":0.01,"90":0.055,"92":0.015},"mar":{"1":108000.0,"2":7e-06,"3":0.18,"4":5.6e-06,"5":4.44,"6":28.0,"7":0.5,"8":857000.0,"9":1.3,"10":0.00012,"11":10800.0,"12":1290.0,"13":0.002,"14":2.2,"15":0.06,"16":905.0,"17":19400.0,"18":0.45,"19":399.0,"20":412.0,"21":6e-07,"22":0.001,"23":0.0025,"24":0.0003,"25":0.0002,"26":0.002,"27":2e-05,"28":0.00056,"29":0.00025,"30":0.0049,"31":3e-05,"32":5e-05,"33":0.0037,"34":0.0002,"35":67.3,"36":0.00021,"37":0.12,"38":7.9,"39":1.3e-05,"40":3e-05,"41":1e-05,"42":0.01,"44":7e-07,"47":4e-05,"48":0.00011,"49":0.02,"50":4e-06,"51":0.00024,"53":0.06,"54":5e-05,"55":0.0003,"56":0.013,"57":3.4e-06,"58":1.2e-06,"59":6.4e-07,"60":2.8e-06,"62":4.5e-07,"63":1.3e-07,"64":7e-07,"65":1.4e-07,"66":9.1e-07,"67":2.2e-07,"68":8.7e-07,"69":1.7e-07,"70":8.2e-07,"71":1.5e-07,"72":7e-06,"73":2e-06,"74":0.0001,"75":4e-06,"79":4e-06,"80":3e-05,"81":1.9e-05,"82":3e-05,"83":2e-05,"84":1.5e-14,"86":6e-16,"88":8.9e-11,"90":1e-06,"91":5e-11,"92":0.0032},"aire":{"1":0.303,"2":0.724,"6":175.0,"7":755000.0,"8":232000.0,"10":12.7,"18":12900.0,"36":3.3,"54":0.394},"sol":{"1":710000.0,"2":272000.0,"3":0.00995,"4":0.000159,"5":0.00571,"6":3020.0,"7":1090.0,"8":9650.0,"9":0.406,"10":1520.0,"11":32.9,"12":672.0,"13":57.7,"14":706.0,"15":7.79,"16":419.0,"17":4.63,"18":100.0,"19":3.74,"20":61.5,"21":0.0384,"22":2.89,"23":0.371,"24":17.0,"25":13.1,"26":1260.0,"27":3.41,"28":73.8,"29":0.831,"30":2.14,"31":0.0666,"32":0.219,"33":0.0124,"34":0.125,"35":0.0241,"36":0.101,"37":0.015,"38":0.0529,"39":0.0103,"40":0.0261,"41":0.00164,"42":0.00627,"44":0.00483,"45":0.00088,"46":0.00375,"47":0.00133,"48":0.00452,"49":0.000548,"50":0.0116,"51":0.000949,"52":0.0157,"53":0.00287,"54":0.0158,"55":0.00124,"56":0.0155,"57":0.00154,"58":0.00387,"59":0.000602,"60":0.00301,"62":0.000983,"63":0.000371,"64":0.0013,"65":0.00024,"66":0.00163,"67":0.000369,"68":0.00105,"69":0.000161,"70":0.00109,"71":0.000163,"72":0.000673,"73":0.000173,"74":0.000601,"75":0.000234,"76":0.0032,"77":0.00319,"78":0.00657,"79":0.000941,"80":0.00171,"81":0.000976,"82":0.0161,"83":0.000736,"90":0.000263,"92":0.000108},"humano":{"1":100000.0,"3":0.1,"4":0.000514,"5":0.257,"6":229000.0,"7":25700.0,"8":614000.0,"9":37.1,"11":1430.0,"12":271.0,"13":0.857,"14":14.3,"15":11100.0,"16":2000.0,"17":1360.0,"19":2000.0,"20":14300.0,"21":0.00286,"22":0.286,"23":0.00157,"24":0.2,"25":0.171,"26":60.0,"27":0.0429,"28":0.214,"29":1.03,"30":32.9,"31":0.01,"32":0.0714,"33":0.1,"34":0.214,"35":3.71,"37":9.71,"38":4.57,"39":0.00857,"40":0.0143,"41":0.0214,"42":0.0714,"47":0.0286,"48":0.714,"49":0.00571,"50":0.286,"51":0.0286,"52":0.01,"53":0.286,"55":0.0857,"56":0.314,"57":0.0114,"58":0.571,"62":0.000714,"73":0.00286,"74":0.000286,"79":0.00286,"80":0.0857,"81":0.00714,"82":1.71,"83":0.00714,"90":0.00143,"92":0.00143}};
+const RESERVORIOS = [
+  { id: "corteza", nombre: "Corteza terrestre", corto: "Corteza",
+    desc: "La capa rocosa exterior de la Tierra, donde vivimos y de donde sacamos casi todos los minerales. Domina el oxígeno, unido al silicio en las rocas.",
+    fuente: "CRC Handbook of Chemistry and Physics" },
+  { id: "tierra", nombre: "Planeta Tierra (completo)", corto: "Planeta Tierra",
+    desc: "Todo el planeta: núcleo, manto y corteza. Como el núcleo es casi todo hierro y níquel, el hierro es el elemento más abundante de la Tierra, por delante del oxígeno.",
+    fuente: "W. F. McDonough (2005), modelo de composición de la Tierra" },
+  { id: "mar", nombre: "Océanos", corto: "Océanos",
+    desc: "El agua de mar. El oxígeno y el hidrógeno vienen del agua misma; después siguen el cloro y el sodio, que forman la sal.",
+    fuente: "CRC Handbook of Chemistry and Physics" },
+  { id: "aire", nombre: "Atmósfera (aire seco)", corto: "Atmósfera",
+    desc: "El aire sin vapor de agua. Casi todo es nitrógeno y oxígeno; apenas una decena de elementos forman parte de sus gases permanentes.",
+    fuente: "NOAA; Trenberth y Guillemot (1994)" },
+  { id: "sol", nombre: "Sistema solar (≈ universo)", corto: "Sistema solar",
+    desc: "La materia del Sol y los planetas, que refleja la composición típica del universo: casi todo es hidrógeno y helio, los dos elementos formados en el Big Bang.",
+    fuente: "Kaye & Laby, Tables of Physical and Chemical Constants" },
+  { id: "humano", nombre: "Cuerpo humano", corto: "Cuerpo humano",
+    desc: "Un adulto de 70 kg. Somos sobre todo agua y moléculas orgánicas, por eso dominan el oxígeno, el carbono, el hidrógeno y el nitrógeno.",
+    fuente: "J. Emsley, The Elements (Oxford, 1998)" }
+];
+function abDe(el, id) {
+  if (id === "corteza") return el.ab;
+  const v = AB_EXTRA[id][el.z];
+  return v == null ? null : v;
+}
+function fmtRes(v, el, id) {
+  if (v == null) return id === "corteza" && !el.natural ? "Sintético" : "—";
+  if (v >= 10000) return (v / 10000).toLocaleString("es-MX", { maximumFractionDigits: 2 }) + " %";
+  return fmtAb(v);
+}
 
 /* Posición en la cuadrícula (fila, columna) */
 function pos(z) {
@@ -313,9 +354,18 @@ function Detail({
     className: "section"
   }, /*#__PURE__*/React.createElement("div", {
     className: "secTitle"
-  }, "Abundancia en la corteza terrestre"), /*#__PURE__*/React.createElement("p", {
-    className: "etim"
-  }, fmtAb(el.ab)))));
+  }, "Abundancia"), /*#__PURE__*/React.createElement("div", {
+    className: "abGrid"
+  }, RESERVORIOS.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "abCell"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "abK"
+  }, r.corto), /*#__PURE__*/React.createElement("span", {
+    className: "abV"
+  }, fmtRes(abDe(el, r.id), el, r.id))))), /*#__PURE__*/React.createElement("p", {
+    className: "abNote"
+  }, "Proporci\xF3n en masa: mg por kg, o porcentaje cuando es mucho. \u2014 = sin dato o pr\xE1cticamente ausente."))));
 }
 
 /* ── Estadísticas ──────────────────────────────────────────── */
@@ -337,6 +387,7 @@ function Stats({
   onPick
 }) {
   const [tab, setTab] = React.useState("nac");
+  const [res, setRes] = React.useState("corteza");
   const tabs = [["nac", "Nacionalidad del descubridor"], ["pais", "País de descubrimiento"], ["año", "Año de descubrimiento"], ["origen", "Naturaleza vs. laboratorio"], ["ab", "Abundancia"], ["nom", "Origen del nombre"]];
   const byNom = React.useMemo(() => ORIGEN_NOMBRE.map(c => ({
     label: c.label,
@@ -351,9 +402,13 @@ function Stats({
   })), []);
   const nat = ELEMENTS.filter(e => e.natural);
   const lab = ELEMENTS.filter(e => !e.natural);
-  const byAb = React.useMemo(() => ELEMENTS.filter(e => e.ab != null).sort((a, b) => b.ab - a.ab), []);
-  const logMin = Math.log10(1e-20),
-    logMax = Math.log10(461000);
+  const byAb = React.useMemo(() => ELEMENTS.map(e => ({
+    el: e,
+    v: abDe(e, res)
+  })).filter(x => x.v != null && x.v > 0).sort((a, b) => b.v - a.v), [res]);
+  const resInfo = RESERVORIOS.find(r => r.id === res);
+  const logMax = Math.log10(byAb[0].v),
+    logMin = Math.log10(byAb[byAb.length - 1].v) - 0.5;
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "subTabs"
   }, tabs.map(([id, label]) => /*#__PURE__*/React.createElement("button", {
@@ -422,10 +477,23 @@ function Stats({
     unit: ""
   })), tab === "ab" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "hint"
-  }, "Abundancia en la corteza terrestre (mg por kg de corteza), de mayor a menor, en escala logar\xEDtmica: entre el ox\xEDgeno y el astato hay 25 \xF3rdenes de magnitud. Los ", lab.length, " elementos sint\xE9ticos no aparecen. Toca un s\xEDmbolo para ver su historia."), /*#__PURE__*/React.createElement("div", {
+  }, "\xBFD\xF3nde? Elige un lugar para ver qu\xE9 elementos abundan en \xE9l:"), /*#__PURE__*/React.createElement("div", {
+    className: "resTabs"
+  }, RESERVORIOS.map(r => /*#__PURE__*/React.createElement("button", {
+    key: r.id,
+    className: "resTab" + (res === r.id ? " on" : ""),
+    onClick: () => setRes(r.id)
+  }, r.corto))), /*#__PURE__*/React.createElement("div", {
+    className: "resInfo"
+  }, /*#__PURE__*/React.createElement("b", null, resInfo.nombre), ". ", resInfo.desc, " ", /*#__PURE__*/React.createElement("span", {
+    className: "resSrc"
+  }, "Se muestran ", byAb.length, " elementos, de mayor a menor proporci\xF3n en masa (escala logar\xEDtmica). Fuente: ", resInfo.fuente, ".")), /*#__PURE__*/React.createElement("div", {
     className: "abList"
-  }, byAb.map((el, i) => {
-    const w = (Math.log10(el.ab) - logMin) / (logMax - logMin) * 100;
+  }, byAb.map(({
+    el,
+    v
+  }, i) => {
+    const w = (Math.log10(v) - logMin) / (logMax - logMin) * 100;
     return /*#__PURE__*/React.createElement("div", {
       className: "abRow",
       key: el.z
@@ -445,7 +513,7 @@ function Stats({
       }
     })), /*#__PURE__*/React.createElement("div", {
       className: "abVal"
-    }, fmtAb(el.ab)));
+    }, fmtRes(v, el, res)));
   }))));
 }
 
@@ -662,7 +730,7 @@ function App() {
     href: "../mentes-brillantes/"
   }, "Mentes brillantes \u2014 El Congreso Solvay de 1927"), " \xB7 ", /*#__PURE__*/React.createElement("a", {
     href: "../"
-  }, "Ver todas las entregas de \xABSaber en un clic\xBB")), "A\xF1os y atribuciones seg\xFAn el consenso hist\xF3rico habitual; en descubrimientos disputados se indica el descubridor principal. Abundancias: valores aproximados para la corteza terrestre (CRC Handbook).", /*#__PURE__*/React.createElement("div", {
+  }, "Ver todas las entregas de \xABSaber en un clic\xBB")), "A\xF1os y atribuciones seg\xFAn el consenso hist\xF3rico habitual; en descubrimientos disputados se indica el descubridor principal. Abundancias (proporci\xF3n en masa): corteza y oc\xE9anos, CRC Handbook; Planeta Tierra, McDonough (2005); atm\xF3sfera, NOAA; sistema solar, Kaye & Laby; cuerpo humano, Emsley (1998).", /*#__PURE__*/React.createElement("div", {
     className: "copy"
   }, "\xA9 2026 Arturo Ortega Mor\xE1n. Serie \xABSaber en un clic\xBB. Todos los derechos reservados.")));
 }
@@ -791,6 +859,18 @@ const CSS = `
 .panelNum { font-family: 'Fraunces', Georgia, serif; font-size: 46px; font-weight: 700; line-height: 1; }
 .panelTitle { font-weight: 600; margin: 4px 0 6px; }
 
+.resTabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.resTab { background: transparent; border: 1px solid #2B3750; color: #C6D0E0; border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+.resTab:hover { border-color: #E8B84B; color: #E8EDF5; }
+.resTab.on { background: #2B3750; border-color: #E8B84B; color: #E8B84B; font-weight: 600; }
+.resInfo { background: #1A2334; border-left: 3px solid #E8B84B; padding: 10px 14px; font-size: 13.5px; line-height: 1.6; color: #C6D0E0; max-width: 90ch; }
+.resInfo b { color: #E8EDF5; }
+.resSrc { display: block; margin-top: 4px; color: #7C8AA5; font-size: 12.5px; }
+.abGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
+.abCell { background: #1A2334; border: 1px solid #2B3750; border-radius: 6px; padding: 7px 10px; display: flex; flex-direction: column; }
+.abK { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #7C8AA5; }
+.abV { font-size: 14px; color: #E8EDF5; font-weight: 500; }
+.abNote { font-size: 12px; color: #7C8AA5; margin: 6px 0 0; }
 .abList { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
 .abRow { display: grid; grid-template-columns: 28px 44px minmax(80px, 130px) 1fr minmax(90px, auto); gap: 8px; align-items: center; }
 .abRank { color: #7C8AA5; font-size: 12px; text-align: right; }
