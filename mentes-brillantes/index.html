@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber en un clic · Mentes brillantes — Solvay 1927</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3ebdd; --paper2:#e9dcc6; --ink:#2a1f15; --muted:#6e5c49; --line:#cdb998;
+  --accent:#b4502a; --accent2:#2f5d62; --gold:#b98a2f; --card:#fbf7f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;line-height:1.55;
+  background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.55),transparent 60%);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 48px}
+
+/* Encabezado de la serie */
+header.series{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:3px double var(--ink);padding-bottom:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column}
+.kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.brand h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(2rem,5vw,3.1rem);line-height:1;margin:.15em 0 0;letter-spacing:-.01em}
+.brand h1 small{display:block;font-weight:400;font-style:italic;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:.35em}
+.byline{font-size:.85rem;font-weight:500;color:var(--ink);margin:4px 0 6px;letter-spacing:.02em}
+.badge-series:hover{background:var(--ink);color:var(--paper)}
+.badge-series{color:inherit;text-decoration:none;font-family:Fraunces,serif;border:2px solid var(--ink);padding:6px 12px;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap}
+
+/* Navegación */
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+nav.tabs button{background:transparent;border:1.5px solid var(--ink);padding:8px 16px;border-radius:999px;font-weight:500;font-size:.92rem}
+nav.tabs button.on{background:var(--ink);color:var(--paper)}
+nav.tabs button:hover:not(.on){background:var(--paper2)}
+
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Foto */
+.intro{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.intro p{margin:0;color:var(--muted)}
+.intro label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.photo-scroll{overflow-x:auto;border:1px solid var(--line);background:#1d150e;box-shadow:0 10px 30px -14px rgba(42,31,21,.55)}
+.photo{position:relative;min-width:640px;aspect-ratio:2/1}
+.photo img{display:block;width:100%;height:100%}
+.photo{container-type:inline-size}
+.hot{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:"Work Sans",sans-serif;font-weight:600;font-size:1.22cqw;line-height:1;letter-spacing:.01em;color:#fbf3e4;background:rgba(28,19,11,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid rgba(243,217,168,.35);border-radius:999px;padding:.38em .75em;text-shadow:0 1px 2px rgba(0,0,0,.6);transition:background .15s,color .15s,transform .15s,border-color .15s}
+.hot:hover,.hot:focus-visible{background:var(--accent);border-color:#f3d9a8;color:#fff;transform:translate(-50%,-50%) scale(1.08);outline:none;z-index:4}
+.show-zones .hot{border-color:#f3d9a8;box-shadow:0 0 0 2px rgba(243,217,168,.45)}
+.tip{position:absolute;pointer-events:none;z-index:6;background:var(--ink);color:var(--paper);font-size:.8rem;padding:4px 9px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-190%);opacity:0;transition:opacity .12s}
+.caption{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:22px 0}
+.home-card{text-align:left;background:var(--card);border:1px solid var(--line);padding:18px 20px;display:flex;gap:14px;align-items:center;transition:transform .15s,box-shadow .15s}
+.home-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(42,31,21,.5)}
+.home-card .ic{font-size:1.6rem;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--paper2);flex:none}
+.home-card b{font-family:Fraunces,serif;font-size:1.15rem;display:block}
+.home-card span{font-size:.88rem;color:var(--muted)}
+
+h2.sec{font-family:Fraunces,serif;font-size:1.25rem;margin:26px 0 10px;font-weight:600}
+.index{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip .nb{color:var(--gold);margin-left:3px}
+
+/* Ficha */
+.back{background:none;border:none;padding:0;color:var(--accent);font-weight:600;margin-bottom:14px}
+.profile{background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px -22px rgba(42,31,21,.6)}
+.p-head{display:flex;gap:22px;padding:24px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,var(--paper2),var(--card))}
+.portrait{width:132px;height:156px;flex:none;border:4px solid #fff;outline:1px solid var(--line);box-shadow:0 6px 16px -8px rgba(0,0,0,.5);background-repeat:no-repeat;filter:contrast(1.05)}
+.p-title .field{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.p-title h2{font-family:Fraunces,serif;font-size:clamp(1.7rem,4vw,2.4rem);margin:.1em 0 .15em;line-height:1.1}
+.p-title .life{color:var(--muted);font-size:1rem}
+.nobels{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nobel{background:var(--gold);color:#fff;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:3px}
+.p-body{display:grid;grid-template-columns:260px 1fr;gap:0}
+.facts{padding:22px 24px;border-right:1px solid var(--line);font-size:.92rem}
+.facts dt{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:14px}
+.facts dt:first-child{margin-top:0}
+.facts dd{margin:2px 0 0;font-weight:500}
+.facts dd small{display:block;font-weight:400;color:var(--muted)}
+.story{padding:22px 26px}
+.story h3{font-family:Fraunces,serif;font-weight:600;margin:0 0 8px;font-size:1.15rem}
+.story p{margin:0 0 12px}
+.did{background:var(--paper);border-left:4px solid var(--accent2);padding:10px 14px;font-size:.93rem;margin:16px 0}
+.more{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--paper);text-decoration:none;padding:9px 16px;font-weight:500;font-size:.92rem}
+.more:hover{background:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.pager button{background:transparent;border:1.5px solid var(--ink);padding:7px 14px;font-size:.88rem}
+.pager button:hover{background:var(--ink);color:var(--paper)}
+
+/* Historia */
+.article{background:var(--card);border:1px solid var(--line);padding:28px clamp(18px,4vw,44px)}
+.article h2{font-family:Fraunces,serif;font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 4px;line-height:1.15}
+.article .dek{color:var(--muted);font-style:italic;margin:0 0 20px}
+.article h3{font-family:Fraunces,serif;font-weight:600;font-size:1.15rem;margin:24px 0 6px}
+.article p{margin:0 0 12px;max-width:68ch}
+.article p:first-of-type::first-letter{font-family:Fraunces,serif;float:left;font-size:3.4em;line-height:.85;padding:4px 8px 0 0;color:var(--accent);font-weight:800}
+.facts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 6px}
+.fbox{border:1px solid var(--line);padding:12px 14px;background:var(--paper)}
+.fbox b{font-family:Fraunces,serif;font-size:1.6rem;display:block;line-height:1.1}
+.fbox span{font-size:.82rem;color:var(--muted)}
+
+/* Estadísticas */
+.stat-panel{background:var(--card);border:1px solid var(--line);padding:24px clamp(16px,3vw,32px)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);margin-bottom:18px;flex-wrap:wrap}
+.seg button{background:transparent;border:none;padding:8px 16px;font-size:.9rem;font-weight:500}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.stat-panel h3{font-family:Fraunces,serif;font-weight:600;font-size:1.3rem;margin:0 0 4px}
+.stat-panel .sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:3px 0}
+.bar .lab{font-size:.92rem;font-weight:500}
+.bar .trk{display:block;background:var(--paper2);min-height:34px}
+.bar .fill{min-width:min-content;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px;background:var(--accent2);color:#fff;padding:4px 6px 4px 8px;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.bar .names{display:flex;flex-wrap:wrap;gap:3px 2px;align-items:center}
+.bar .names button{background:none;border:none;color:#fff;font-size:.85rem;font-weight:500;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.bar .names button+button::before{content:"·";margin-right:7px;opacity:.6;pointer-events:none}
+.bar .names button:hover{background:rgba(255,255,255,.18);text-decoration:underline;text-underline-offset:2px}
+.bar .cnt{font-size:.85rem;background:rgba(0,0,0,.22);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;flex:none;padding:0 6px}
+.bar:hover .fill{background:var(--accent)}
+.who{margin-top:16px;min-height:44px;font-size:.92rem;color:var(--muted)}
+.who .index{margin-top:8px}
+.picto{display:flex;flex-wrap:wrap;gap:6px;max-width:520px;margin:6px 0 14px}
+.picto i{width:26px;height:26px;border-radius:50%;display:block;background:var(--line)}
+.picto i.m{background:var(--accent2)} .picto i.f{background:var(--accent)}
+.picto i.pre{background:var(--gold)} .picto i.post{background:#e0be76}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.88rem;margin-bottom:16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.big .fbox b{font-size:2rem}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+table.nb{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:8px}
+table.nb th,table.nb td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.nb th{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+table.nb td button{background:none;border:none;padding:0;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+
+footer{margin-top:34px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+.rotate-hint{display:none;font-size:.85rem;background:var(--paper2);border-left:3px solid var(--accent);padding:6px 10px;margin:0 0 8px;color:var(--ink)}
+@media (max-width:640px) and (orientation:portrait){
+  .rotate-hint{display:block}
+  .badge-series{display:none}
+}
+/* Celular en horizontal: encabezado compacto y foto completa en pantalla */
+@media (orientation:landscape) and (max-height:520px){
+  .wrap{padding:10px 16px 32px}
+  header.series{padding-bottom:6px;margin-bottom:10px}
+  .badge-series{display:none}
+  .kicker{font-size:.62rem}
+  .byline{font-size:.75rem;margin:1px 0 2px}
+  .brand h1{font-size:1.5rem}
+  .brand h1 small{display:inline;font-size:.55em;margin-left:.5em}
+  nav.tabs{margin-bottom:8px}
+  nav.tabs button{padding:5px 12px;font-size:.85rem}
+  .intro{margin-bottom:6px}
+  .intro p{font-size:.85rem}
+  .photo-scroll{width:min(100%, calc((100vh - 24px) * 2));margin:0 auto}
+  .photo{min-width:0}
+  .p-head{padding:14px 18px}
+  .portrait{width:96px;height:113px}
+}
+
+@media (max-width:720px){
+  .p-body{grid-template-columns:1fr}
+  .facts{border-right:none;border-bottom:1px solid var(--line)}
+  .bar{grid-template-columns:1fr;gap:3px;padding:5px 0}.bar .names button{font-size:.8rem;padding:1px 3px}.bar .names button+button::before{margin-right:5px}
+  .portrait{width:110px;height:130px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <div class="brand">
+      <span class="kicker">Serie · Saber en un clic</span>
+      <span class="byline">Por Arturo Ortega Morán</span>
+      <h1>Mentes brillantes<small>El Congreso Solvay de 1927</small></h1>
+    </div>
+    <a class="badge-series" href="../" title="Ver todas las entregas de la serie">Saber en un clic</a>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button data-go="inicio">La foto</button>
+    <button data-go="historia">Historia de la foto</button>
+    <button data-go="estadisticas">Estadísticas</button>
+  </nav>
+
+  <!-- INICIO -->
+  <section class="view" id="v-inicio">
+    <div class="intro">
+      <p>Pulsa el <b>nombre</b> de cualquier científico para ver su ficha.</p>
+      
+    </div>
+    <p class="rotate-hint">↔ Desliza la foto hacia los lados, o <b>gira tu celular</b> para verla completa.</p>
+    <div class="photo-scroll">
+      <div class="photo" id="photo">
+        <img src="solvay-1927-limpia.jpg" alt="Fotografía de grupo de los 29 participantes del Quinto Congreso Solvay, Bruselas, 1927">
+        <div class="tip" id="tip"></div>
+      </div>
+    </div>
+    <p class="caption">Quinto Congreso Solvay, Bruselas, octubre de 1927. Foto: Benjamin Couprie (dominio público). Los nombres son botones: pulsa cualquiera para ver la ficha.</p>
+
+    <div class="home-cards">
+      <button class="home-card" data-go="historia"><span class="ic">📜</span><div><b>Historia de la foto</b><span>Qué pasó en Bruselas en 1927 y por qué esta imagen es tan famosa.</span></div></button>
+      <button class="home-card" data-go="estadisticas"><span class="ic">📊</span><div><b>Estadísticas</b><span>País de nacimiento, hombres y mujeres, y premios Nobel.</span></div></button>
+    </div>
+
+    <h2 class="sec">Los 29 participantes</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <!-- FICHA -->
+  <section class="view" id="v-ficha">
+    <button class="back" data-go="inicio">← Volver a la foto</button>
+    <div id="profile"></div>
+  </section>
+
+  <!-- HISTORIA -->
+  <section class="view" id="v-historia">
+    <button class="back" data-go="inicio">← Volver a la foto</button>
+    <article class="article">
+      <span class="kicker">Historia de la foto</span>
+      <h2>La foto con más inteligencia por cm²</h2>
+      <p class="dek">Bruselas, del 24 al 29 de octubre de 1927 · Quinto Congreso Solvay de Física: «Electrones y fotones»</p>
+
+      <p>En 1911, el químico e industrial belga <b>Ernest Solvay</b>, que se había hecho rico con un método para fabricar carbonato de sodio, decidió financiar unas reuniones muy especiales: congresos pequeños, solo con invitación, donde los mejores físicos del mundo discutieran los problemas más difíciles de su tiempo. Así nacieron los Congresos Solvay.</p>
+
+      <p>El quinto congreso se celebró en octubre de 1927 en el Instituto de Fisiología del Parque Leopold, en Bruselas. Lo presidió el neerlandés <b>Hendrik Lorentz</b>, que moriría pocos meses después. El tema era «Electrones y fotones», pero en realidad todos sabían de qué se iba a hablar: de la nueva <b>mecánica cuántica</b>, que en apenas dos años (1925–1927) había cambiado por completo la manera de entender el átomo.</p>
+
+      <div class="facts-row">
+        <div class="fbox"><b>29</b><span>participantes en la foto</span></div>
+        <div class="fbox"><b>17</b><span>ganaron el Premio Nobel</span></div>
+        <div class="fbox"><b>1</b><span>mujer: Marie Curie</span></div>
+        <div class="fbox"><b>12</b><span>países de nacimiento</span></div>
+      </div>
+
+      <h3>El gran debate: Einstein contra Bohr</h3>
+      <p>Durante el congreso se enfrentaron dos visiones. <b>Niels Bohr</b>, <b>Werner Heisenberg</b> y <b>Max Born</b> defendían que la naturaleza, a escala atómica, es esencialmente probabilística: no se puede predecir con certeza dónde estará un electrón, solo la probabilidad de encontrarlo. Es la llamada <i>interpretación de Copenhague</i>.</p>
+      <p><b>Albert Einstein</b> no estaba de acuerdo. Pensaba que la teoría estaba incompleta y que debía existir una realidad más profunda. Cuentan que cada mañana, en el desayuno, presentaba un nuevo «experimento mental» para demostrar que la teoría fallaba, y que cada noche Bohr encontraba la respuesta. De esa época viene su famosa frase: <i>«Dios no juega a los dados»</i>.</p>
+      <p>Louis de Broglie también presentó su propia propuesta (la «onda piloto»), pero no convenció a la mayoría. Al terminar el congreso, la interpretación de Copenhague quedó como la visión dominante durante décadas.</p>
+
+      <h3>¿Quién está en la foto?</h3>
+      <p>La foto oficial la tomó el fotógrafo <b>Benjamin Couprie</b>. Los participantes posan en tres filas. Sentados al frente están algunos de los científicos más veteranos y reconocidos: Planck, Curie, Lorentz y Einstein. En la fila del medio y la de atrás aparecen los jóvenes que estaban revolucionando la física, como Heisenberg (25 años), Pauli (27) y Dirac (también de 25), que ese mismo año ya habían publicado trabajos fundamentales.</p>
+      <p>Marie Curie es la única mujer del grupo y, además, la única persona en la historia que ha ganado el Premio Nobel en dos ciencias distintas: Física (1903) y Química (1911).</p>
+
+      <h3>¿Por qué es tan famosa?</h3>
+      <p>Porque reúne en una sola imagen a casi todos los creadores de la física moderna, justo en el momento en que estaban discutiendo sus ideas más importantes. De los 29 participantes, 17 recibieron el Premio Nobel (algunos antes del congreso y otros después). Por eso a menudo se dice que es la reunión con más inteligencia por metro cuadrado de la historia.</p>
+      <p>Los Congresos Solvay se siguen celebrando hoy en Bruselas, organizados por los Institutos Internacionales Solvay de Física y Química.</p>
+      <p style="margin-top:18px"><a class="more" href="https://es.wikipedia.org/wiki/Congreso_Solvay" target="_blank" rel="noopener">Saber más sobre los Congresos Solvay ↗</a></p>
+    </article>
+  </section>
+
+  <!-- ESTADÍSTICAS -->
+  <section class="view" id="v-estadisticas">
+    <button class="back" data-go="inicio">← Volver a la foto</button>
+    <div class="stat-panel">
+      <span class="kicker">Estadísticas</span>
+      <p class="sub" style="margin-top:4px">Elige qué quieres ver:</p>
+      <div class="seg" role="tablist">
+        <button data-stat="pais" class="on">País de nacimiento</button>
+        <button data-stat="genero">Hombres y mujeres</button>
+        <button data-stat="nobel">Premios Nobel</button>
+      </div>
+      <div id="stat-out"></div>
+    </div>
+  </section>
+
+  <footer>Serie «Saber en un clic» · Mentes brillantes · Por Arturo Ortega Morán. Los datos biográficos vienen de fuentes enciclopédicas públicas. El país de nacimiento corresponde a las fronteras actuales.<br>Otra entrega de la serie: <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../">Ver todas las entregas de «Saber en un clic»</a><div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink)">© 2026 Arturo Ortega Morán. Serie «Saber en un clic». Todos los derechos reservados.</div></footer>
+</div>
+
+<script>
+const IMG_W = 880, IMG_H = 440;
+const M = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const wiki = q => "https://es.wikipedia.org/w/index.php?search=" + encodeURIComponent(q) + "&go=Ir";
+
+// lx,ly,lw: posición del rótulo en la foto (px de 880×440). fx,fy: centro del rostro.
+const S = [
+ {id:"piccard",name:"Auguste Piccard",short:"Piccard",lx:144,ly:127,lw:66,fx:150,fy:68,sex:"H",country:"Suiza",flag:"🇨🇭",
+  field:"Física",born:"1884-01-28",bplace:"Basilea, Suiza",died:"1962-03-24",dplace:"Lausana, Suiza",nobel:[],
+  bio:"Físico e inventor, más conocido como explorador. En 1931 subió en un globo con cabina presurizada hasta la estratosfera (unos 15.800 m), siendo de los primeros humanos en llegar tan alto. Después diseñó el batiscafo, un sumergible para explorar las profundidades del océano.",
+  fact:"Su hijo Jacques Piccard bajó en 1960 al punto más profundo del océano, la fosa de las Marianas, en el batiscafo Trieste, diseñado por su padre.",link:wiki("Auguste Piccard")},
+ {id:"henriot",name:"Émile Henriot",short:"Henriot",lx:218,ly:123,lw:66,fx:220,fy:90,sex:"H",country:"Francia",flag:"🇫🇷",
+  field:"Química",born:"1885-07-02",bplace:"Besanzón, Francia",died:"1961-02-01",dplace:"Uccle, Bélgica",nobel:[],
+  bio:"Químico francés, alumno de doctorado de Marie Curie y profesor en la Universidad Libre de Bruselas. Fue el primero en demostrar de forma definitiva que el potasio y el rubidio son radiactivos de forma natural. También ideó un método para hacer girar objetos a enorme velocidad con chorros de aire, que después se usó para construir ultracentrífugas.",
+  fact:"Ayudó a organizar varios Congresos Solvay y asistió a siete de ellos, entre 1924 y 1954.",link:"https://en.wikipedia.org/wiki/%C3%89mile_Henriot_(chemist)"},
+ {id:"ehrenfest",name:"Paul Ehrenfest",short:"Ehrenfest",lx:272,ly:145,lw:86,fx:270,fy:102,sex:"H",country:"Austria",flag:"🇦🇹",
+  field:"Física",born:"1880-01-18",bplace:"Viena, Austria",died:"1933-09-25",dplace:"Ámsterdam, Países Bajos",nobel:[],
+  bio:"Físico teórico, sucesor de Lorentz como profesor en la Universidad de Leiden. Hizo aportes clave a la mecánica estadística y a la teoría cuántica. El «teorema de Ehrenfest» muestra cómo las leyes de la física clásica surgen, en promedio, de la mecánica cuántica.",
+  fact:"Era gran amigo de Einstein y de Bohr, y fue uno de los mediadores en su famoso debate.",link:wiki("Paul Ehrenfest")},
+ {id:"herzen",name:"Édouard Herzen",short:"Herzen",lx:350,ly:135,lw:64,fx:345,fy:98,sex:"H",country:"Italia",flag:"🇮🇹",
+  field:"Química",born:"1877",bplace:"Florencia, Italia",died:"1936",dplace:"",nobel:[],
+  bio:"Químico belga de origen ruso, nacido en Italia. Estudió la tensión superficial de los líquidos y dirigió la sección de ciencias físicas y químicas de un instituto de estudios superiores en Bruselas. Colaboró directamente con Ernest Solvay y escribió un libro de divulgación sobre la relatividad de Einstein.",
+  fact:"Era nieto de Alexander Herzen, un famoso escritor y pensador ruso del siglo XIX. Asistió a seis Congresos Solvay, incluido el primero, en 1911.",link:"https://en.wikipedia.org/wiki/%C3%89douard_Herzen"},
+ {id:"donder",name:"Théophile de Donder",short:"De Donder",lx:421,ly:138,lw:66,fx:428,fy:110,sex:"H",country:"Bélgica",flag:"🇧🇪",
+  field:"Física matemática",born:"1872-08-19",bplace:"Bruselas, Bélgica",died:"1957-05-11",dplace:"Bruselas, Bélgica",nobel:[],
+  bio:"Matemático y físico. Es considerado el padre de la termodinámica de los procesos irreversibles: introdujo el concepto de «afinidad química» para describir hacia dónde avanzan las reacciones químicas. También trabajó en la relatividad general.",
+  fact:"Su alumno Ilya Prigogine ganó el Premio Nobel de Química en 1977 desarrollando las ideas de De Donder.",link:wiki("Théophile de Donder")},
+ {id:"schrodinger",name:"Erwin Schrödinger",short:"Schrödinger",lx:494,ly:124,lw:106,fx:495,fy:92,sex:"H",country:"Austria",flag:"🇦🇹",
+  field:"Física",born:"1887-08-12",bplace:"Viena, Austria",died:"1961-01-04",dplace:"Viena, Austria",nobel:[["Física",1933]],
+  bio:"En 1926 formuló la ecuación de Schrödinger, que describe cómo evolucionan las ondas de materia y es una de las bases de la mecánica cuántica. Su trabajo hizo posible calcular con precisión el comportamiento de los electrones en los átomos.",
+  fact:"Inventó el famoso experimento mental del «gato de Schrödinger», que está vivo y muerto a la vez, para señalar lo extraña que resulta la mecánica cuántica.",link:wiki("Erwin Schrödinger")},
+ {id:"verschaffelt",name:"Jules-Émile Verschaffelt",short:"Verschaffelt",lx:571,ly:141,lw:104,fx:575,fy:92,sex:"H",country:"Bélgica",flag:"🇧🇪",
+  field:"Física",born:"1870-01-27",bplace:"Gante, Bélgica",died:"1955-12-22",dplace:"La Haya, Países Bajos",nobel:[],
+  bio:"Físico experimental. Trabajó muchos años en el laboratorio de bajas temperaturas de Heike Kamerlingh Onnes en Leiden (Países Bajos), donde estudió el comportamiento de gases y mezclas a temperaturas muy bajas. Después fue profesor en Bruselas y en la Universidad de Gante.",
+  fact:"Fue secretario científico de los Congresos Solvay, por lo que estuvo en el centro de su organización.",link:"https://en.wikipedia.org/wiki/Jules-%C3%89mile_Verschaffelt"},
+ {id:"pauli",name:"Wolfgang Pauli",short:"Pauli",lx:651,ly:149,lw:50,fx:645,fy:100,sex:"H",country:"Austria",flag:"🇦🇹",
+  field:"Física",born:"1900-04-25",bplace:"Viena, Austria",died:"1958-12-15",dplace:"Zúrich, Suiza",nobel:[["Física",1945]],
+  bio:"Formuló el principio de exclusión de Pauli: dos electrones no pueden estar en el mismo estado cuántico. Este principio explica la estructura de la tabla periódica y por qué la materia es sólida. También predijo la existencia del neutrino.",
+  fact:"Era famoso por sus críticas implacables; de un trabajo malo llegó a decir que «ni siquiera está equivocado».",link:wiki("Wolfgang Pauli")},
+ {id:"heisenberg",name:"Werner Heisenberg",short:"Heisenberg",lx:714,ly:128,lw:100,fx:710,fy:95,sex:"H",country:"Alemania",flag:"🇩🇪",
+  field:"Física",born:"1901-12-05",bplace:"Wurzburgo, Alemania",died:"1976-02-01",dplace:"Múnich, Alemania",nobel:[["Física",1932]],
+  bio:"Con apenas 23 años creó la mecánica matricial, la primera versión completa de la mecánica cuántica (1925). En 1927 enunció el principio de incertidumbre: es imposible conocer a la vez, con precisión total, la posición y la velocidad de una partícula.",
+  fact:"Tenía solo 25 años en la foto de Solvay y era uno de los más jóvenes del grupo.",link:wiki("Werner Heisenberg")},
+ {id:"fowler",name:"Ralph H. Fowler",short:"Fowler",lx:762,ly:108,lw:62,fx:758,fy:68,sex:"H",country:"Reino Unido",flag:"🇬🇧",
+  field:"Física y astrofísica",born:"1889-01-17",bplace:"Roydon, Inglaterra",died:"1944-07-28",dplace:"Cambridge, Inglaterra",nobel:[],
+  bio:"Físico y astrónomo de la Universidad de Cambridge. Aplicó la mecánica cuántica a las estrellas y explicó por qué las enanas blancas no colapsan sobre sí mismas. Trabajó en mecánica estadística y propuso la «ley cero» de la termodinámica.",
+  fact:"Fue el director de tesis de Paul Dirac y de Subrahmanyan Chandrasekhar, ambos futuros premios Nobel.",link:wiki("Ralph H. Fowler")},
+ {id:"brillouin",name:"Léon Brillouin",short:"Brillouin",lx:811,ly:133,lw:70,fx:800,fy:95,sex:"H",country:"Francia",flag:"🇫🇷",
+  field:"Física",born:"1889-08-07",bplace:"Sèvres, Francia",died:"1969-10-04",dplace:"Nueva York, EE. UU.",nobel:[],
+  bio:"Físico que estudió cómo se mueven las ondas y los electrones dentro de los cristales. Las «zonas de Brillouin» son una herramienta fundamental en la física de los sólidos, base de la electrónica moderna. También aplicó la teoría de la información a la física.",
+  fact:"Su padre, Marcel Brillouin, también fue un físico reconocido y asistió al primer Congreso Solvay en 1911.",link:wiki("Léon Brillouin")},
+ {id:"debye",name:"Peter Debye",short:"Debye",lx:36,ly:209,lw:74,fx:52,fy:158,sex:"H",country:"Países Bajos",flag:"🇳🇱",
+  field:"Fisicoquímica",born:"1884-03-24",bplace:"Maastricht, Países Bajos",died:"1966-11-02",dplace:"Ithaca, Nueva York, EE. UU.",nobel:[["Química",1936]],
+  bio:"Estudió la estructura de las moléculas: cómo se distribuyen sus cargas eléctricas (momento dipolar) y cómo dispersan los rayos X. También desarrolló una teoría para explicar el calor que absorben los sólidos a baja temperatura.",
+  fact:"La unidad de momento dipolar eléctrico se llama «debye» en su honor.",link:wiki("Peter Debye")},
+ {id:"knudsen",name:"Martin Knudsen",short:"Knudsen",lx:132,ly:214,lw:78,fx:135,fy:165,sex:"H",country:"Dinamarca",flag:"🇩🇰",
+  field:"Física",born:"1871-02-15",bplace:"Hasmark, isla de Fionia, Dinamarca",died:"1949-05-27",dplace:"Copenhague, Dinamarca",nobel:[],
+  bio:"Estudió el comportamiento de los gases a presiones muy bajas, cuando las moléculas casi no chocan entre sí. También fue un pionero de la oceanografía física: midió la salinidad y propiedades del agua de mar.",
+  fact:"Hay un «número de Knudsen» y un «gas de Knudsen» que llevan su nombre en física de fluidos.",link:wiki("Martin Knudsen")},
+ {id:"bragg",name:"William Lawrence Bragg",short:"Bragg",lx:226,ly:206,lw:70,fx:230,fy:162,sex:"H",country:"Australia",flag:"🇦🇺",
+  field:"Física",born:"1890-03-31",bplace:"Adelaida, Australia",died:"1971-07-01",dplace:"Ipswich, Inglaterra",nobel:[["Física",1915]],
+  bio:"Junto con su padre, William Henry Bragg, desarrolló la cristalografía de rayos X: un método para «ver» cómo están ordenados los átomos dentro de un cristal. Esta técnica permitió, años después, descubrir la estructura del ADN.",
+  fact:"Ganó el Nobel con solo 25 años y sigue siendo uno de los ganadores más jóvenes del Nobel de Física.",link:wiki("William Lawrence Bragg")},
+ {id:"kramers",name:"Hendrik Kramers",short:"Kramers",lx:327,ly:208,lw:76,fx:334,fy:162,sex:"H",country:"Países Bajos",flag:"🇳🇱",
+  field:"Física",born:"1894-12-17",bplace:"Róterdam, Países Bajos",died:"1952-04-24",dplace:"Oegstgeest, Países Bajos",nobel:[],
+  bio:"Físico teórico y primer asistente de Niels Bohr en Copenhague. Hizo aportes importantes a la teoría cuántica de la luz y la materia; las «relaciones de Kramers-Kronig» se usan en óptica y en ingeniería.",
+  fact:"Más tarde fue presidente del primer Comité Científico y Técnico de la ONU sobre la energía atómica.",link:wiki("Hendrik Kramers")},
+ {id:"dirac",name:"Paul Dirac",short:"Dirac",lx:438,ly:201,lw:62,fx:435,fy:162,sex:"H",country:"Reino Unido",flag:"🇬🇧",
+  field:"Física",born:"1902-08-08",bplace:"Bristol, Inglaterra",died:"1984-10-20",dplace:"Tallahassee, Florida, EE. UU.",nobel:[["Física",1933]],
+  bio:"Unió la mecánica cuántica con la relatividad de Einstein en la ecuación de Dirac (1928). De ella dedujo que debía existir la antimateria; el positrón (el antielectrón) se descubrió en 1932, confirmando su predicción.",
+  fact:"Era famoso por hablar muy poco. Sus colegas inventaron en broma una unidad, el «dirac», equivalente a una palabra por hora.",link:wiki("Paul Dirac")},
+ {id:"compton",name:"Arthur Compton",short:"Compton",lx:538,ly:195,lw:70,fx:525,fy:165,sex:"H",country:"Estados Unidos",flag:"🇺🇸",
+  field:"Física",born:"1892-09-10",bplace:"Wooster, Ohio, EE. UU.",died:"1962-03-15",dplace:"Berkeley, California, EE. UU.",nobel:[["Física",1927]],
+  bio:"Descubrió el efecto Compton (1923): cuando los rayos X chocan con electrones, cambian de longitud de onda como si fueran partículas que rebotan. Fue la prueba que convenció a muchos de que la luz también está formada por partículas, los fotones.",
+  fact:"Recibió el Nobel en 1927, el mismo año de esta foto: se anunció pocas semanas después del congreso.",link:wiki("Arthur Compton")},
+ {id:"broglie",name:"Louis de Broglie",short:"De Broglie",lx:610,ly:198,lw:56,fx:607,fy:165,sex:"H",country:"Francia",flag:"🇫🇷",
+  field:"Física",born:"1892-08-15",bplace:"Dieppe, Francia",died:"1987-03-19",dplace:"Louveciennes, Francia",nobel:[["Física",1929]],
+  bio:"En su tesis doctoral (1924) propuso una idea sorprendente: si la luz puede comportarse como partícula, las partículas como el electrón también pueden comportarse como ondas. Esta «dualidad onda-partícula» es uno de los pilares de la mecánica cuántica.",
+  fact:"Era un aristócrata: llevaba el título de duque. En Solvay 1927 presentó su teoría de la «onda piloto».",link:wiki("Louis de Broglie")},
+ {id:"born",name:"Max Born",short:"Born",lx:706,ly:205,lw:56,fx:705,fy:158,sex:"H",country:"Polonia",flag:"🇵🇱",countryNote:"Breslau, entonces Alemania (hoy Wrocław, Polonia)",
+  field:"Física",born:"1882-12-11",bplace:"Breslau, entonces Alemania (hoy Wrocław, Polonia)",died:"1970-01-05",dplace:"Gotinga, Alemania",nobel:[["Física",1954]],
+  bio:"Dio la interpretación estadística de la función de onda: la ecuación de Schrödinger no dice dónde está el electrón, sino la probabilidad de encontrarlo en cada lugar. Junto con Heisenberg y Jordan desarrolló la mecánica matricial.",
+  fact:"Es abuelo de la cantante y actriz Olivia Newton-John.",link:wiki("Max Born")},
+ {id:"bohr",name:"Niels Bohr",short:"Bohr",lx:798,ly:225,lw:58,fx:790,fy:168,sex:"H",country:"Dinamarca",flag:"🇩🇰",
+  field:"Física",born:"1885-10-07",bplace:"Copenhague, Dinamarca",died:"1962-11-18",dplace:"Copenhague, Dinamarca",nobel:[["Física",1922]],
+  bio:"Propuso en 1913 el modelo atómico de Bohr, en el que los electrones giran en órbitas con energías fijas. Fundó en Copenhague un instituto que fue el centro mundial de la física cuántica y defendió la «interpretación de Copenhague» en su célebre debate con Einstein.",
+  fact:"El elemento químico número 107, el bohrio, lleva su nombre.",link:wiki("Niels Bohr")},
+ {id:"langmuir",name:"Irving Langmuir",short:"Langmuir",lx:94,ly:279,lw:106,fx:78,fy:192,sex:"H",country:"Estados Unidos",flag:"🇺🇸",
+  field:"Química",born:"1881-01-31",bplace:"Brooklyn, Nueva York, EE. UU.",died:"1957-08-16",dplace:"Woods Hole, Massachusetts, EE. UU.",nobel:[["Química",1932]],
+  bio:"Químico que trabajó en la empresa General Electric. Estudió cómo se comportan las moléculas en las superficies, mejoró las bombillas incandescentes llenándolas de gas y acuñó la palabra «plasma» para el gas ionizado.",
+  fact:"Fue el primer científico que trabajaba en la industria (no en una universidad) en ganar el Nobel de Química.",link:wiki("Irving Langmuir")},
+ {id:"planck",name:"Max Planck",short:"Planck",lx:181,ly:249,lw:76,fx:182,fy:188,sex:"H",country:"Alemania",flag:"🇩🇪",
+  field:"Física",born:"1858-04-23",bplace:"Kiel, Alemania",died:"1947-10-04",dplace:"Gotinga, Alemania",nobel:[["Física",1918]],
+  bio:"Es considerado el padre de la teoría cuántica. En 1900, para explicar la luz que emiten los cuerpos calientes, propuso que la energía se intercambia en pequeños paquetes llamados «cuantos». La constante de Planck (h) es una de las constantes fundamentales de la naturaleza.",
+  fact:"Era el mayor de los asistentes después de Lorentz: tenía 69 años en la foto.",link:wiki("Max Planck")},
+ {id:"curie",name:"Marie Curie",short:"Curie",lx:273,ly:249,lw:62,fx:272,fy:183,sex:"M",country:"Polonia",flag:"🇵🇱",
+  field:"Física y química",born:"1867-11-07",bplace:"Varsovia, entonces Imperio ruso (hoy Polonia)",died:"1934-07-04",dplace:"Passy (Alta Saboya), Francia",nobel:[["Física",1903],["Química",1911]],
+  bio:"Pionera en el estudio de la radiactividad, palabra que ella misma acuñó. Junto con su esposo Pierre Curie descubrió los elementos polonio y radio. Durante la Primera Guerra Mundial organizó unidades móviles de rayos X para atender a los soldados heridos.",
+  fact:"Es la primera mujer que ganó un Nobel y la única persona que lo ha ganado en dos ciencias distintas. Era la única mujer del congreso.",link:wiki("Marie Curie")},
+ {id:"lorentz",name:"Hendrik Lorentz",short:"Lorentz",lx:380,ly:250,lw:84,fx:372,fy:190,sex:"H",country:"Países Bajos",flag:"🇳🇱",
+  field:"Física",born:"1853-07-18",bplace:"Arnhem, Países Bajos",died:"1928-02-04",dplace:"Haarlem, Países Bajos",nobel:[["Física",1902]],
+  bio:"Desarrolló la teoría del electrón y las «transformaciones de Lorentz», unas ecuaciones que después fueron la base matemática de la relatividad especial de Einstein. Fue el presidente de los Congresos Solvay de 1911 a 1927.",
+  fact:"Era el mayor del grupo (74 años) y presidió este congreso. Murió apenas cuatro meses después.",link:wiki("Hendrik Lorentz")},
+ {id:"einstein",name:"Albert Einstein",short:"Einstein",lx:495,ly:241,lw:92,fx:495,fy:185,sex:"H",country:"Alemania",flag:"🇩🇪",
+  field:"Física",born:"1879-03-14",bplace:"Ulm, Alemania",died:"1955-04-18",dplace:"Princeton, Nueva Jersey, EE. UU.",nobel:[["Física",1921]],
+  bio:"Creó la teoría de la relatividad especial (1905) y general (1915), que cambió nuestra idea del espacio, el tiempo y la gravedad. Su fórmula E = mc² muestra que la masa y la energía son equivalentes. Recibió el Nobel por explicar el efecto fotoeléctrico, una de las bases de la teoría cuántica.",
+  fact:"Aunque ayudó a crear la teoría cuántica, nunca aceptó del todo su carácter probabilístico: «Dios no juega a los dados».",link:wiki("Albert Einstein")},
+ {id:"langevin",name:"Paul Langevin",short:"Langevin",lx:582,ly:262,lw:80,fx:580,fy:185,sex:"H",country:"Francia",flag:"🇫🇷",
+  field:"Física",born:"1872-01-23",bplace:"París, Francia",died:"1946-12-19",dplace:"París, Francia",nobel:[],
+  bio:"Estudió el magnetismo de los materiales y el movimiento aleatorio de las partículas (movimiento browniano). Durante la Primera Guerra Mundial desarrolló uno de los primeros sistemas de ultrasonido para detectar submarinos, antecesor del sonar.",
+  fact:"Popularizó la «paradoja de los gemelos» de la relatividad: un gemelo que viaja muy rápido envejece menos que el que se queda en la Tierra.",link:wiki("Paul Langevin")},
+ {id:"guye",name:"Charles-Eugène Guye",short:"Guye",lx:660,ly:247,lw:62,fx:652,fy:185,sex:"H",country:"Suiza",flag:"🇨🇭",
+  field:"Física",born:"1866-10-15",bplace:"Saint-Christophe (Champvent), Suiza",died:"1942-07-15",dplace:"Ginebra, Suiza",nobel:[],
+  bio:"Físico experimental y profesor de la Universidad de Ginebra. Realizó experimentos muy precisos que mostraron que la masa de un electrón aumenta con su velocidad, tal como predecía la relatividad de Einstein.",
+  fact:"Su hermano mayor, Philippe-Auguste Guye, fue un químico destacado.",link:wiki("Charles-Eugène Guye")},
+ {id:"wilson",name:"C. T. R. Wilson",short:"Wilson",lx:752,ly:257,lw:78,fx:755,fy:193,sex:"H",country:"Reino Unido",flag:"🇬🇧",
+  field:"Física",born:"1869-02-14",bplace:"Glencorse, Escocia",died:"1959-11-15",dplace:"Carlops, Escocia",nobel:[["Física",1927]],
+  bio:"Charles Thomson Rees Wilson inventó la cámara de niebla: un aparato donde las partículas cargadas dejan un rastro visible de gotitas, como la estela de un avión. Durante décadas fue la principal herramienta para «ver» partículas subatómicas.",
+  fact:"La idea se le ocurrió observando la niebla y las nubes en la cumbre de una montaña escocesa, el Ben Nevis.",link:wiki("Charles Thomson Rees Wilson")},
+ {id:"richardson",name:"Owen Richardson",short:"Richardson",lx:838,ly:266,lw:84,fx:835,fy:198,sex:"H",country:"Reino Unido",flag:"🇬🇧",
+  field:"Física",born:"1879-04-26",bplace:"Dewsbury, Inglaterra",died:"1959-02-15",dplace:"Alton, Inglaterra",nobel:[["Física",1928]],
+  bio:"Estudió la emisión termoiónica: cómo los metales calientes desprenden electrones. Este fenómeno hizo posibles los tubos de vacío (válvulas), esenciales en la radio, la televisión y las primeras computadoras.",
+  fact:"La «ley de Richardson» describe cuántos electrones emite un metal según su temperatura.",link:wiki("Owen Richardson")}
+];
+
+const byId = Object.fromEntries(S.map(s=>[s.id,s]));
+const alpha = [...S].sort((a,b)=>a.short.localeCompare(b.short,"es"));
+
+function fmtDate(d){
+  if(!d) return "—";
+  const p=d.split("-"); if(p.length<3) return p[0];
+  return `${+p[2]} ${M[+p[1]-1]} ${p[0]}`;
+}
+function age(b,d){
+  const yb=+b.slice(0,4), yd=+d.slice(0,4);
+  if(b.length<10||d.length<10) return yd-yb;
+  let a=yd-yb; if(d.slice(5)<b.slice(5)) a--; return a;
+}
+function ageAt1927(b){ const y=+b.slice(0,4); if(b.length<10) return 1927-y; return (b.slice(5) > "10-24") ? 1927-y-1 : 1927-y; }
+function portraitStyle(s){
+  // recorte de 56×66 px alrededor del rostro, en porcentajes: funciona con cualquier tamaño de retrato
+  const px=(s.fx-28)/(IMG_W-56)*100, py=(s.fy-33)/(IMG_H-66)*100;
+  return `background-image:url(solvay-1927-limpia.jpg);background-size:${IMG_W/56*100}% auto;background-position:${px}% ${py}%`;
+}
+function chip(s){ return `<button class="chip" data-person="${s.id}">${s.name}${s.nobel.length?'<span class="nb">★</span>':''}</button>`; }
+
+// Zonas pulsables sobre la foto
+const photo=document.getElementById("photo"), tip=document.getElementById("tip");
+S.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="hot"; b.dataset.person=s.id; b.setAttribute("aria-label","Ver ficha de "+s.name);
+  b.style.left=(s.lx/IMG_W*100)+"%"; b.style.top=(s.ly/IMG_H*100)+"%";
+  b.textContent=s.short;
+  b.addEventListener("mouseenter",()=>{tip.textContent=s.name;tip.style.left=b.style.left;tip.style.top=b.style.top;tip.style.opacity=1});
+  b.addEventListener("mouseleave",()=>tip.style.opacity=0);
+  photo.appendChild(b);
+});
+
+document.getElementById("index").innerHTML=alpha.map(chip).join("");
+
+// Ficha
+function renderProfile(s){
+  const i=alpha.indexOf(s), prev=alpha[(i-1+alpha.length)%alpha.length], next=alpha[(i+1)%alpha.length];
+  const nob=s.nobel.map(n=>`<span class="nobel">★ Nobel de ${n[0]} ${n[1]}</span>`).join("");
+  document.getElementById("profile").innerHTML=`
+  <div class="profile">
+    <div class="p-head">
+      <div class="portrait" style="${portraitStyle(s,132,156)}" role="img" aria-label="Rostro de ${s.name} en la foto de 1927"></div>
+      <div class="p-title">
+        <div class="field">${s.field}</div>
+        <h2>${s.name}</h2>
+        <div class="life">${s.flag} ${s.country} · ${s.born.slice(0,4)}–${s.died.slice(0,4)}</div>
+        ${nob?`<div class="nobels">${nob}</div>`:""}
+      </div>
+    </div>
+    <div class="p-body">
+      <dl class="facts">
+        <dt>País de nacimiento</dt><dd>${s.flag} ${s.country}${s.countryNote?`<small>${s.countryNote}</small>`:""}</dd>
+        <dt>Nacimiento</dt><dd>${fmtDate(s.born)}<small>${s.bplace}</small></dd>
+        <dt>Muerte</dt><dd>${fmtDate(s.died)}${s.dplace?`<small>${s.dplace}</small>`:""}</dd>
+        <dt>Edad al morir</dt><dd>${age(s.born,s.died)} años</dd>
+        <dt>Edad en la foto (1927)</dt><dd>${ageAt1927(s.born)} años${s.born.length<10?" aprox.":""}</dd>
+        <dt>Premio Nobel</dt><dd>${s.nobel.length?s.nobel.map(n=>`${n[0]}, ${n[1]}`).join("<br>"):"No"}</dd>
+      </dl>
+      <div class="story">
+        <h3>Su trabajo en la ciencia</h3>
+        <p>${s.bio}</p>
+        <div class="did"><b>¿Sabías que…?</b> ${s.fact}</div>
+        <a class="more" href="${s.link}" target="_blank" rel="noopener">Saber más ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="pager">
+    <button data-person="${prev.id}">← ${prev.short}</button>
+    <button data-person="${next.id}">${next.short} →</button>
+  </div>`;
+}
+
+// Estadísticas
+let statSel="pais";
+function renderStat(){
+  const out=document.getElementById("stat-out");
+  document.querySelectorAll("[data-stat]").forEach(b=>b.classList.toggle("on",b.dataset.stat===statSel));
+  if(statSel==="pais"){
+    const g={}; S.forEach(s=>{(g[s.country]=g[s.country]||{flag:s.flag,list:[]}).list.push(s)});
+    const rows=Object.entries(g).sort((a,b)=>b[1].list.length-a[1].list.length||a[0].localeCompare(b[0],"es"));
+    const max=rows[0][1].list.length;
+    out.innerHTML=`<h3>País de nacimiento</h3><p class="sub">Los 29 participantes nacieron en ${rows.length} países distintos. Pulsa un nombre para ver su ficha.</p>
+      <div class="bars">${rows.map(([c,v])=>`<div class="bar"><span class="lab">${v.flag} ${c}</span><span class="trk"><span class="fill" style="width:${v.list.length/max*100}%"><span class="names">${v.list.map(p=>`<button data-person="${p.id}">${p.short}</button>`).join("")}</span><b class="cnt">${v.list.length}</b></span></span></div>`).join("")}</div>
+      <p class="note">Según las fronteras actuales. Max Born nació en Breslau (entonces Alemania, hoy Wrocław, Polonia) y Marie Curie en Varsovia (entonces Imperio ruso, hoy Polonia).</p>`;
+  } else if(statSel==="genero"){
+    const h=S.filter(s=>s.sex==="H").length, m=S.length-h;
+    out.innerHTML=`<h3>Hombres y mujeres</h3><p class="sub">Cada círculo representa a una persona de la foto.</p>
+      <div class="big">
+        <div class="fbox"><b>${h}</b><span>hombres (${Math.round(h/S.length*100)} %)</span></div>
+        <div class="fbox"><b style="color:var(--accent)">${m}</b><span>mujer (${Math.round(m/S.length*100)} %)</span></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--accent2)"></i>Hombre</span><span><i style="background:var(--accent)"></i>Mujer</span></div>
+      <div class="picto">${S.map(s=>`<i class="${s.sex==="M"?"f":"m"}" title="${s.name}"></i>`).join("")}</div>
+      <p>La única mujer del congreso fue <button class="chip" data-person="curie">Marie Curie</button>. En aquella época, muy pocas mujeres podían estudiar o trabajar en ciencia, y las que lo lograban rara vez recibían el mismo reconocimiento que sus colegas hombres.</p>`;
+  } else {
+    const L=S.filter(s=>s.nobel.length), prizes=L.reduce((a,s)=>a+s.nobel.length,0);
+    const fis=S.reduce((a,s)=>a+s.nobel.filter(n=>n[0]==="Física").length,0), qui=prizes-fis;
+    const pre=L.filter(s=>s.nobel.some(n=>n[1]<1927)).length;
+    const cls=s=>!s.nobel.length?"":(s.nobel.some(n=>n[1]<1927)?"pre":"post");
+    const rows=[]; L.forEach(s=>s.nobel.forEach(n=>rows.push([n[1],n[0],s]))); rows.sort((a,b)=>a[0]-b[0]);
+    out.innerHTML=`<h3>Premios Nobel</h3><p class="sub">17 de los 29 participantes ganaron el Premio Nobel, algunos antes de la foto y otros después.</p>
+      <div class="big">
+        <div class="fbox"><b style="color:var(--gold)">${L.length}</b><span>de ${S.length} ganaron un Nobel</span></div>
+        <div class="fbox"><b>${prizes}</b><span>premios en total (Curie ganó 2)</span></div>
+        <div class="fbox"><b>${fis}</b><span>Nobel de Física</span></div>
+        <div class="fbox"><b>${qui}</b><span>Nobel de Química</span></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Nobel antes de 1927 (${pre})</span><span><i style="background:#e0be76"></i>Nobel en 1927 o después (${L.length-pre})</span><span><i style="background:var(--line)"></i>Sin Nobel (${S.length-L.length})</span></div>
+      <div class="picto">${[...S].sort((a,b)=>({pre:0,post:1,"":2})[cls(a)]-({pre:0,post:1,"":2})[cls(b)]).map(s=>`<i class="${cls(s)}" title="${s.name}"></i>`).join("")}</div>
+      <table class="nb"><thead><tr><th>Año</th><th>Categoría</th><th>Científico</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><button data-person="${r[2].id}">${r[2].name}</button></td></tr>`).join("")}</tbody></table>
+      <p class="note">Compton y Wilson recibieron el Nobel de Física de 1927, anunciado semanas después del congreso.</p>`;
+  }
+}
+document.querySelectorAll("[data-stat]").forEach(b=>b.addEventListener("click",()=>{statSel=b.dataset.stat;renderStat()}));
+
+// Navegación por #hash
+function show(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.go===view));
+}
+function route(){
+  const h=(location.hash||"").slice(1);
+  if(h.startsWith("cientifico-") && byId[h.slice(11)]){ renderProfile(byId[h.slice(11)]); show("ficha"); }
+  else if(h==="historia"){ show("historia"); }
+  else if(h==="estadisticas"){ renderStat(); show("estadisticas"); }
+  else show("inicio");
+  window.scrollTo({top:0,behavior:"instant"});
+}
+function go(hash){ if(location.hash==="#"+hash) route(); else location.hash=hash; }
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-person]"); if(p){ go("cientifico-"+p.dataset.person); return; }
+  const g=e.target.closest("[data-go]"); if(g){ go(g.dataset.go); }
+});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>

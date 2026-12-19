@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Saber en un clic · Historias de la Tabla Periódica</title>
+<meta name="description" content="Tabla periódica interactiva: descubridor, lugar, año y origen del nombre de cada elemento, con estadísticas. Serie «Saber en un clic», por Arturo Ortega Morán." />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<style>html,body{margin:0;padding:0;background:#101725;}</style>
+<script>
+/* ============================================================
+   CONFIGURACIÓN DE FIREBASE (para contador y comentarios GLOBALES)
+   ------------------------------------------------------------
+   1. Crea un proyecto gratis en https://console.firebase.google.com
+   2. Crea una "Realtime Database" y publica las reglas de seguridad
+      (instrucciones completas en el chat con Claude).
+   3. En Configuración del proyecto > Tus apps > app web, copia el
+      objeto firebaseConfig y PÉGALO abajo en lugar de null.
+      Debe verse así:
+
+   var FIREBASE_CONFIG = {
+     apiKey: "AIza...",
+     authDomain: "tu-proyecto.firebaseapp.com",
+     databaseURL: "https://tu-proyecto-default-rtdb.firebaseio.com",
+     projectId: "tu-proyecto",
+     storageBucket: "tu-proyecto.appspot.com",
+     messagingSenderId: "123456789",
+     appId: "1:123456789:web:abc123"
+   };
+
+   IMPORTANTE: debe incluir la línea databaseURL. Si no aparece al
+   copiarla, agrégala tú: la URL está en la página de tu Realtime
+   Database (algo como https://tu-proyecto-default-rtdb.firebaseio.com).
+
+   Si FIREBASE_CONFIG queda en null, la página funciona igual pero el
+   contador y los comentarios serán locales (solo por navegador).
+   ============================================================ */
+var FIREBASE_CONFIG = null;
+
+if (!window.storage) {
+  if (FIREBASE_CONFIG && window.firebase) {
+    /* --- Modo Firebase: datos compartidos entre TODOS los visitantes --- */
+    firebase.initializeApp(FIREBASE_CONFIG);
+    var _db = firebase.database();
+    var _ruta = function (key) {
+      if (key === "contador-visitas") return "visitas";
+      if (key === "comentarios-app") return "comentarios";
+      return "otros/" + key.replace(/[.#$\[\]\/]/g, "_");
+    };
+    window.STORAGE_COMPARTIDO = true;
+    window.storage = {
+      get: function (key, shared) {
+        return _db.ref(_ruta(key)).get().then(function (snap) {
+          if (!snap.exists()) throw new Error("clave no encontrada");
+          var v = snap.val();
+          return { key: key, value: typeof v === "string" ? v : String(v), shared: true };
+        });
+      },
+      set: function (key, value, shared) {
+        if (key === "contador-visitas") {
+          /* Transacción atómica: cada visita suma 1 sin pisar a otras */
+          return _db.ref("visitas").transaction(function (n) { return (n || 0) + 1; })
+            .then(function () { return { key: key, value: value, shared: true }; });
+        }
+        return _db.ref(_ruta(key)).set(value)
+          .then(function () { return { key: key, value: value, shared: true }; });
+      },
+      delete: function (key, shared) {
+        return _db.ref(_ruta(key)).remove()
+          .then(function () { return { key: key, deleted: true, shared: true }; });
+      },
+      list: function (prefix, shared) { return Promise.resolve({ keys: [], shared: true }); }
+    };
+  } else {
+    /* --- Respaldo local: sin Firebase, cada navegador guarda lo suyo --- */
+    window.storage = {
+      get: function (key, shared) {
+        var v = null; try { v = localStorage.getItem("tp_" + key); } catch (e) {}
+        if (v == null) return Promise.reject(new Error("clave no encontrada"));
+        return Promise.resolve({ key: key, value: v, shared: !!shared });
+      },
+      set: function (key, value, shared) {
+        try { localStorage.setItem("tp_" + key, value); } catch (e) {}
+        return Promise.resolve({ key: key, value: value, shared: !!shared });
+      },
+      delete: function (key, shared) {
+        try { localStorage.removeItem("tp_" + key); } catch (e) {}
+        return Promise.resolve({ key: key, deleted: true, shared: !!shared });
+      },
+      list: function (prefix, shared) { return Promise.resolve({ keys: [], shared: !!shared }); }
+    };
+  }
+}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ─────────────────────────────────────────────────────────────
+   HISTORIAS DE LA TABLA PERIÓDICA
+   Datos por elemento:
+   [Z, símbolo, nombre, categoría, año(null=antigüedad), descubridor,
+    nacionalidad (texto), lugar (texto), paísStat, nacionalidadStat,
+    natural(bool), abundancia corteza mg/kg (null=sintético), etimología]
+   ───────────────────────────────────────────────────────────── */
+
+const CATS = ["Metal alcalino", "Metal alcalinotérreo", "Metal de transición", "Metal postransicional", "Metaloide", "No metal", "Halógeno", "Gas noble", "Lantánido", "Actínido"];
+const CAT_COLORS = ["#FF8A70", "#FFC069", "#7FB2E5", "#A9BFCF", "#5AD2C0", "#8EDB8E", "#E0D26E", "#C29CEC", "#F2A6C5", "#D48CB0"];
+const D = [[1, "H", "Hidrógeno", 5, 1766, "Henry Cavendish", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 1400, "Del griego hydro (agua) y genes (generador): «generador de agua». Lavoisier lo bautizó así en 1783 porque al arder produce agua. Cavendish lo llamaba «aire inflamable»."], [2, "He", "Helio", 7, 1868, "Pierre Janssen y Norman Lockyer", "Francesa y británica", "Guntur, India (durante un eclipse solar)", "India", "Francia", true, 0.008, "Del griego helios (Sol): se detectó primero como una línea amarilla en el espectro solar durante un eclipse, 27 años antes de encontrarse en la Tierra. Es el único elemento descubierto fuera de nuestro planeta."], [3, "Li", "Litio", 0, 1817, "Johan August Arfwedson", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 20, "Del griego lithos (piedra): a diferencia del sodio y el potasio, hallados en cenizas de plantas, este álcali se descubrió en un mineral (la petalita)."], [4, "Be", "Berilio", 1, 1798, "Louis-Nicolas Vauquelin", "Francesa", "París, Francia", "Francia", "Francia", true, 2.8, "Del griego beryllos (berilo), el mineral gema del que se extrajo. Durante un tiempo se llamó «glucinio», del griego glykys (dulce), por el sabor dulce de sus sales."], [5, "B", "Boro", 4, 1808, "J. L. Gay-Lussac y L. J. Thénard (y H. Davy)", "Francesa", "París, Francia", "Francia", "Francia", true, 10, "Del árabe buraq (bórax), el mineral del que se aisló, a través del latín borax. Davy lo obtuvo en Londres apenas nueve días después que los franceses."], [6, "C", "Carbono", 5, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 200, "Del latín carbo (carbón, brasa). Utilizado como carbón vegetal y hollín desde la prehistoria; Lavoisier lo reconoció como elemento en 1789."], [7, "N", "Nitrógeno", 5, 1772, "Daniel Rutherford", "Escocesa (británica)", "Edimburgo, Reino Unido", "Reino Unido", "Reino Unido", true, 19, "Del griego nitron y genes: «formador de nitro» (salitre). Rutherford lo llamó «aire nocivo» porque asfixiaba a los ratones; en francés se llama azote («sin vida»)."], [8, "O", "Oxígeno", 5, 1774, "Joseph Priestley (y C. W. Scheele, en 1771)", "Británica (y sueca)", "Wiltshire, Reino Unido", "Reino Unido", "Reino Unido", true, 461000, "Del griego oxys (ácido) y genes: «formador de ácidos». Lavoisier lo nombró creyendo, erróneamente, que estaba presente en todos los ácidos. Scheele lo descubrió antes, pero Priestley publicó primero."], [9, "F", "Flúor", 6, 1886, "Henri Moissan", "Francesa", "París, Francia", "Francia", "Francia", true, 585, "Del latín fluere (fluir), por la fluorita, mineral usado como fundente. Su aislamiento dañó la salud de varios químicos («los mártires del flúor»); Moissan lo logró en 1886 y ganó el Nobel."], [10, "Ne", "Neón", 7, 1898, "William Ramsay y Morris Travers", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.005, "Del griego neos (nuevo). Se cuenta que el hijo de 13 años de Ramsay sugirió llamar al nuevo gas novum; su padre adoptó la raíz griega equivalente."], [11, "Na", "Sodio", 0, 1807, "Humphry Davy", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 23600, "Del inglés soda (sosa), la sustancia de la que Davy lo aisló por electrólisis. El símbolo Na viene del latín natrium, derivado del natrón egipcio (carbonato de sodio natural)."], [12, "Mg", "Magnesio", 1, 1808, "Humphry Davy (identificado por J. Black, 1755)", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 23300, "De Magnesia, región de Tesalia (Grecia) rica en minerales de este metal, de donde también toma nombre el manganeso."], [13, "Al", "Aluminio", 3, 1825, "Hans Christian Ørsted", "Danesa", "Copenhague, Dinamarca", "Dinamarca", "Dinamarca", true, 82300, "Del latín alumen (alumbre), la sal amarga usada desde la antigüedad como mordiente para teñir telas y como astringente."], [14, "Si", "Silicio", 4, 1824, "Jöns Jacob Berzelius", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 282000, "Del latín silex (pedernal, sílice). Thomas Thomson propuso la terminación -io/-on para emparentarlo con el boro y el carbono, sus vecinos químicos."], [15, "P", "Fósforo", 5, 1669, "Hennig Brand", "Alemana", "Hamburgo, Alemania", "Alemania", "Alemania", true, 1050, "Del griego phosphoros (portador de luz), por su brillo en la oscuridad. Brand lo descubrió buscando la piedra filosofal… destilando grandes cantidades de orina. Es el primer elemento con descubridor conocido."], [16, "S", "Azufre", 5, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 350, "Del latín sulphur, quizá emparentado con el sánscrito sulvere. Conocido como «piedra ardiente» desde tiempos bíblicos; Lavoisier lo reconoció como elemento en 1777."], [17, "Cl", "Cloro", 6, 1774, "Carl Wilhelm Scheele", "Sueca", "Uppsala, Suecia", "Suecia", "Suecia", true, 145, "Del griego chloros (verde amarillento), por el color del gas. Scheele lo obtuvo, pero fue Davy quien en 1810 confirmó que era un elemento y le dio el nombre."], [18, "Ar", "Argón", 7, 1894, "Lord Rayleigh y William Ramsay", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 3.5, "Del griego argos (inactivo, perezoso), porque no reacciona con casi nada. Fue el primer gas noble descubierto y le valió a sus autores los premios Nobel de Física y Química de 1904."], [19, "K", "Potasio", 0, 1807, "Humphry Davy", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 20900, "Del inglés potash (potasa, ceniza vegetal), de donde se aisló. El símbolo K viene del latín kalium, del árabe al-qali (ceniza calcinada), la misma raíz de «álcali»."], [20, "Ca", "Calcio", 1, 1808, "Humphry Davy", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 41500, "Del latín calx (cal), el óxido de calcio que los romanos usaban en la construcción."], [21, "Sc", "Escandio", 2, 1879, "Lars Fredrik Nilson", "Sueca", "Uppsala, Suecia", "Suecia", "Suecia", true, 22, "Del latín Scandia (Escandinavia), donde se hallaron sus minerales. Resultó ser el «eka-boro» que Mendeléyev había predicho, confirmando el poder de su tabla."], [22, "Ti", "Titanio", 2, 1791, "William Gregor", "Británica", "Cornualles, Reino Unido", "Reino Unido", "Reino Unido", true, 5650, "Por los Titanes, hijos de la Tierra en la mitología griega. Lo nombró Klaproth, fiel a su costumbre de recurrir a la mitología."], [23, "V", "Vanadio", 2, 1801, "Andrés Manuel del Río", "Española (radicado en Nueva España)", "Ciudad de México, México", "México", "España", true, 120, "Por Vanadis, diosa nórdica de la belleza, debido a los vivos colores de sus compuestos. Del Río lo descubrió en plomo pardo de Zimapán (Hidalgo, México) y lo llamó «eritronio», pero lo convencieron —erróneamente— de que era cromo; Sefström lo redescubrió en Suecia en 1830 y le dio el nombre actual."], [24, "Cr", "Cromo", 2, 1797, "Louis-Nicolas Vauquelin", "Francesa", "París, Francia", "Francia", "Francia", true, 102, "Del griego chroma (color): casi todos sus compuestos son intensamente coloridos, del rojo del rubí al verde de la esmeralda."], [25, "Mn", "Manganeso", 2, 1774, "Johan Gottlieb Gahn (identificado por Scheele)", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 950, "Del latín magnesia nigra (magnesia negra, la pirolusita), para distinguirla de la magnesia blanca. Comparte raíz con el magnesio."], [26, "Fe", "Hierro", 2, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 56300, "Del latín ferrum, cuyo símbolo conserva. Se trabaja desde la Edad del Hierro (~1200 a. C.); los primeros objetos se forjaron con hierro de meteoritos."], [27, "Co", "Cobalto", 2, 1735, "Georg Brandt", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 25, "Del alemán Kobold (duende travieso de las minas): los mineros culpaban a estos espíritus de que el mineral «embrujado» no rindiera cobre y desprendiera vapores tóxicos de arsénico."], [28, "Ni", "Níquel", 2, 1751, "Axel Fredrik Cronstedt", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 84, "Del alemán Kupfernickel («cobre del diablillo Nick»): un mineral que parecía cobre pero no lo daba, para frustración de los mineros sajones."], [29, "Cu", "Cobre", 2, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 60, "Del latín cuprum, de aes cyprium («metal de Chipre»), la isla que abastecía de cobre al mundo romano."], [30, "Zn", "Zinc", 2, 1746, "Andreas Sigismund Marggraf", "Alemana", "Berlín, Alemania", "Alemania", "Alemania", true, 70, "Del alemán Zink, quizá de Zinke (punta, diente), por la forma dentada del metal al solidificar. En la India ya se destilaba a escala industrial desde el siglo XIII; Marggraf lo aisló formalmente en Europa."], [31, "Ga", "Galio", 3, 1875, "Paul-Émile Lecoq de Boisbaudran", "Francesa", "París, Francia", "Francia", "Francia", true, 19, "Del latín Gallia (Francia), patria de su descubridor. Se sospecha un doble juego: gallus significa «gallo» en latín — y «le coq» en francés es el apellido del descubridor. Coincidió con el «eka-aluminio» predicho por Mendeléyev."], [32, "Ge", "Germanio", 4, 1886, "Clemens Winkler", "Alemana", "Freiberg, Alemania", "Alemania", "Alemania", true, 1.5, "Del latín Germania (Alemania), patria de Winkler. Sus propiedades coincidieron de forma espectacular con el «eka-silicio» que Mendeléyev había predicho quince años antes."], [33, "As", "Arsénico", 4, 1250, "Alberto Magno", "Alemana", "Colonia, Alemania", "Alemania", "Alemania", true, 1.8, "Del griego arsenikon (oropimente amarillo), a su vez del persa zarnikh (dorado). Sus compuestos se usaban —y se temían como veneno— desde la antigüedad; Alberto Magno habría sido el primero en aislarlo, hacia 1250."], [34, "Se", "Selenio", 5, 1817, "Jöns Jacob Berzelius", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 0.05, "Del griego selene (Luna). Berzelius lo nombró por analogía con el telurio (de tellus, Tierra), elemento con el que aparece asociado en los minerales."], [35, "Br", "Bromo", 6, 1826, "Antoine-Jérôme Balard", "Francesa", "Montpellier, Francia", "Francia", "Francia", true, 2.4, "Del griego bromos (hedor), por su olor penetrante y desagradable. Balard lo extrajo de las salinas mediterráneas con solo 23 años."], [36, "Kr", "Kriptón", 7, 1898, "William Ramsay y Morris Travers", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.0001, "Del griego kryptos (oculto), porque permaneció escondido en el aire licuado hasta que Ramsay y Travers lo destilaron en 1898."], [37, "Rb", "Rubidio", 0, 1861, "Robert Bunsen y Gustav Kirchhoff", "Alemana", "Heidelberg, Alemania", "Alemania", "Alemania", true, 90, "Del latín rubidus (rojo profundo), por el color de sus líneas espectrales. Fue el segundo elemento hallado con el espectroscopio, recién inventado por sus descubridores."], [38, "Sr", "Estroncio", 1, 1790, "Adair Crawford (aislado por Davy, 1808)", "Irlandesa", "Edimburgo, Reino Unido", "Reino Unido", "Irlanda", true, 370, "Por Strontian, la aldea escocesa donde se encontró la estroncianita. Es el único elemento nombrado por un lugar del Reino Unido."], [39, "Y", "Itrio", 2, 1794, "Johan Gadolin", "Finlandesa", "Åbo (Turku), Finlandia", "Finlandia", "Finlandia", true, 33, "Por Ytterby, la aldea sueca cuya pequeña cantera dio nombre a cuatro elementos: itrio, iterbio, terbio y erbio."], [40, "Zr", "Circonio", 2, 1789, "Martin Heinrich Klaproth", "Alemana", "Berlín, Alemania", "Alemania", "Alemania", true, 165, "Del persa zargun (color dorado), a través del circón, gema conocida desde la antigüedad en la que Klaproth halló la nueva «tierra»."], [41, "Nb", "Niobio", 2, 1801, "Charles Hatchett", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 20, "Por Níobe, hija de Tántalo en la mitología griega, por su estrecho parentesco químico con el tantalio. Hatchett lo llamó «columbio»; la disputa de nombres duró hasta que la IUPAC la zanjó en 1949."], [42, "Mo", "Molibdeno", 2, 1781, "Peter Jacob Hjelm (identificado por Scheele, 1778)", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 1.2, "Del griego molybdos (plomo): su mineral, la molibdenita, se confundía con la galena de plomo y con el grafito."], [43, "Tc", "Tecnecio", 2, 1937, "Carlo Perrier y Emilio Segrè", "Italiana", "Palermo, Italia", "Italia", "Italia", false, null, "Del griego technetos (artificial): fue el primer elemento producido artificialmente por el hombre, llenando el hueco 43 que Mendeléyev había predicho como «eka-manganeso». Se creó bombardeando molibdeno en el ciclotrón de Berkeley y se identificó en Palermo."], [44, "Ru", "Rutenio", 2, 1844, "Karl Ernst Claus", "Rusa", "Kazán, Rusia", "Rusia", "Rusia", true, 0.001, "Del latín Ruthenia (Rusia), en honor a la patria de Claus, que lo aisló de residuos de platino en la Universidad de Kazán."], [45, "Rh", "Rodio", 2, 1803, "William Hyde Wollaston", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.001, "Del griego rhodon (rosa), por el color rosado de sus sales disueltas."], [46, "Pd", "Paladio", 2, 1802, "William Hyde Wollaston", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.015, "Por el asteroide Palas, descubierto pocos meses antes (1802), a su vez nombrado por Palas Atenea, diosa griega de la sabiduría."], [47, "Ag", "Plata", 2, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 0.075, "Del latín argentum, emparentado con el sánscrito arjuna (brillante). Es de los pocos metales que dio nombre a un país: Argentina."], [48, "Cd", "Cadmio", 2, 1817, "Friedrich Stromeyer", "Alemana", "Gotinga, Alemania", "Alemania", "Alemania", true, 0.15, "Del latín cadmia (la calamina, mineral de zinc en el que se halló como impureza), nombrada a su vez por Cadmo, fundador mítico de Tebas."], [49, "In", "Indio", 3, 1863, "Ferdinand Reich y Hieronymus Richter", "Alemana", "Freiberg, Alemania", "Alemania", "Alemania", true, 0.25, "Por el color índigo de su línea espectral característica, con la que Reich y Richter lo identificaron. Reich era daltónico, así que Richter verificaba los colores."], [50, "Sn", "Estaño", 3, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 2.3, "Del latín stannum, que originalmente designaba una aleación de plata y plomo. Aleado con cobre creó la Edad del Bronce."], [51, "Sb", "Antimonio", 4, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 0.2, "El símbolo Sb viene del latín stibium (del griego stibi, el cosmético negro de ojos egipcio). «Antimonio» procede del latín medieval antimonium, de etimología muy debatida."], [52, "Te", "Telurio", 4, 1782, "Franz-Joseph Müller von Reichenstein", "Austriaca", "Sibiu, Transilvania (hoy Rumanía)", "Rumanía", "Austria", true, 0.001, "Del latín tellus (Tierra); lo bautizó Klaproth. Müller lo descubrió en minas de oro de Transilvania y lo llamaba aurum problematicum: «oro problemático»."], [53, "I", "Yodo", 6, 1811, "Bernard Courtois", "Francesa", "París, Francia", "Francia", "Francia", true, 0.45, "Del griego iodes (violeta), por el color de su vapor. Courtois lo halló por accidente al tratar cenizas de algas marinas con ácido en su fábrica de salitre."], [54, "Xe", "Xenón", 7, 1898, "William Ramsay y Morris Travers", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.00003, "Del griego xenos (extraño, extranjero), por su extrema rareza en la atmósfera."], [55, "Cs", "Cesio", 0, 1860, "Robert Bunsen y Gustav Kirchhoff", "Alemana", "Heidelberg, Alemania", "Alemania", "Alemania", true, 3, "Del latín caesius (azul cielo), por sus dos líneas espectrales azules. Fue el primer elemento descubierto mediante espectroscopía."], [56, "Ba", "Bario", 1, 1808, "Humphry Davy (identificado por Scheele, 1774)", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 425, "Del griego barys (pesado), por la alta densidad de sus minerales, como la baritina o «espato pesado»."], [57, "La", "Lantano", 8, 1839, "Carl Gustaf Mosander", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 39, "Del griego lanthanein (estar oculto): pasó años escondido como impureza dentro del cerio antes de que Mosander lograra separarlo."], [58, "Ce", "Cerio", 8, 1803, "Jöns Jacob Berzelius y Wilhelm Hisinger", "Sueca", "Vestmania, Suecia", "Suecia", "Suecia", true, 66.5, "Por Ceres, el asteroide (hoy planeta enano) descubierto dos años antes, nombrado a su vez por la diosa romana de la agricultura. Klaproth lo halló de forma independiente el mismo año."], [59, "Pr", "Praseodimio", 8, 1885, "Carl Auer von Welsbach", "Austriaca", "Viena, Austria", "Austria", "Austria", true, 9.2, "Del griego prasios didymos (gemelo verde): von Welsbach demostró que el supuesto elemento «didimio» eran en realidad dos gemelos; este daba sales verdes."], [60, "Nd", "Neodimio", 8, 1885, "Carl Auer von Welsbach", "Austriaca", "Viena, Austria", "Austria", "Austria", true, 41.5, "Del griego neos didymos (gemelo nuevo): la otra mitad del «didimio» que von Welsbach logró separar."], [61, "Pm", "Prometio", 8, 1945, "J. Marinsky, L. Glendenin y C. Coryell", "Estadounidense", "Oak Ridge, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por Prometeo, el titán que robó el fuego a los dioses para dárselo a la humanidad: se obtuvo de los productos de fisión del uranio, el «fuego» nuclear. El nombre lo sugirió la esposa de Coryell."], [62, "Sm", "Samario", 8, 1879, "Paul-Émile Lecoq de Boisbaudran", "Francesa", "París, Francia", "Francia", "Francia", true, 7.05, "Del mineral samarskita, nombrado por el coronel ruso Vasili Samarski-Bijovets: primer elemento que lleva —aunque indirectamente— el nombre de una persona."], [63, "Eu", "Europio", 8, 1901, "Eugène-Anatole Demarçay", "Francesa", "París, Francia", "Francia", "Francia", true, 2, "Por el continente europeo. Demarçay lo separó del samario tras años de pacientes cristalizaciones fraccionadas."], [64, "Gd", "Gadolinio", 8, 1880, "Jean Charles Galissard de Marignac", "Suiza", "Ginebra, Suiza", "Suiza", "Suiza", true, 6.2, "Del mineral gadolinita, en honor a Johan Gadolin, pionero finlandés de las tierras raras: primer elemento nombrado en honor a un científico."], [65, "Tb", "Terbio", 8, 1843, "Carl Gustaf Mosander", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 1.2, "Por Ytterby, la aldea sueca: es uno de los cuatro elementos bautizados en honor a esa pequeña cantera."], [66, "Dy", "Disprosio", 8, 1886, "Paul-Émile Lecoq de Boisbaudran", "Francesa", "París, Francia", "Francia", "Francia", true, 5.2, "Del griego dysprositos (difícil de obtener): a Lecoq de Boisbaudran le tomó más de treinta intentos separarlo del holmio."], [67, "Ho", "Holmio", 8, 1878, "Per Teodor Cleve", "Sueca", "Uppsala, Suecia", "Suecia", "Suecia", true, 1.3, "Del latín Holmia (Estocolmo), capital de la patria de Cleve. Delafontaine y Soret lo detectaron espectroscópicamente el mismo año en Ginebra."], [68, "Er", "Erbio", 8, 1843, "Carl Gustaf Mosander", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 3.5, "Por Ytterby: tercero de los cuatro elementos que honran a la aldea sueca."], [69, "Tm", "Tulio", 8, 1879, "Per Teodor Cleve", "Sueca", "Uppsala, Suecia", "Suecia", "Suecia", true, 0.52, "Por Thule, el nombre que los antiguos daban al extremo norte del mundo, identificado con Escandinavia."], [70, "Yb", "Iterbio", 8, 1878, "Jean Charles Galissard de Marignac", "Suiza", "Ginebra, Suiza", "Suiza", "Suiza", true, 3.2, "Por Ytterby: el cuarto y último elemento nombrado por la famosa cantera sueca."], [71, "Lu", "Lutecio", 8, 1907, "Georges Urbain", "Francesa", "París, Francia", "Francia", "Francia", true, 0.8, "Del latín Lutetia, nombre romano de París, patria de Urbain. Von Welsbach, codescubridor independiente, quería llamarlo «casiopeo»; en Alemania se usó ese nombre durante décadas."], [72, "Hf", "Hafnio", 2, 1923, "Dirk Coster y George de Hevesy", "Neerlandesa y húngara", "Copenhague, Dinamarca", "Dinamarca", "Hungría", true, 3, "Del latín Hafnia (Copenhague), la ciudad donde se descubrió mediante rayos X, guiados por la teoría atómica de Niels Bohr."], [73, "Ta", "Tantalio", 2, 1802, "Anders Gustaf Ekeberg", "Sueca", "Uppsala, Suecia", "Suecia", "Suecia", true, 2, "Por Tántalo, condenado a no poder beber: su óxido, sumergido en ácido, «no bebe» (no reacciona). Es el padre mitológico de Níobe, que da nombre al niobio, su vecino de tabla."], [74, "W", "Wolframio (tungsteno)", 2, 1783, "Juan José y Fausto Elhuyar", "Española", "Vergara (Guipúzcoa), España", "España", "España", true, 1.25, "«Wolframio» viene del alemán Wolf rahm («baba de lobo»): la wolframita «devoraba» el estaño en la fundición como un lobo. «Tungsteno» es sueco: tung sten, «piedra pesada». Es el único elemento aislado por científicos españoles en España."], [75, "Re", "Renio", 2, 1925, "Walter Noddack, Ida Tacke y Otto Berg", "Alemana", "Berlín, Alemania", "Alemania", "Alemania", true, 0.0007, "Del latín Rhenus (río Rin), en honor a Alemania. Fue el último elemento estable descubierto en la naturaleza."], [76, "Os", "Osmio", 2, 1803, "Smithson Tennant", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.0015, "Del griego osme (olor), por el olor acre y penetrante de su tetróxido."], [77, "Ir", "Iridio", 2, 1803, "Smithson Tennant", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.001, "Por Iris, diosa griega del arcoíris, debido a los variados colores de sus sales."], [78, "Pt", "Platino", 2, 1748, "Antonio de Ulloa", "Española", "Río Pinto, Chocó (hoy Colombia)", "Colombia", "España", true, 0.005, "Del español «platina», diminutivo despectivo de plata: los conquistadores la veían como una plata «inmadura» que estorbaba en los ríos. Las culturas precolombinas ya la trabajaban; Ulloa hizo la primera descripción científica en 1748."], [79, "Au", "Oro", 2, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 0.004, "Del latín aurum, relacionado con aurora («resplandor de la mañana»). Es uno de los primeros metales trabajados por la humanidad."], [80, "Hg", "Mercurio", 2, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 0.085, "Por el dios y planeta Mercurio, el veloz mensajero, aludiendo a su movilidad líquida. El símbolo Hg viene del griego hydrargyros: «plata líquida»."], [81, "Tl", "Talio", 3, 1861, "William Crookes", "Británica", "Londres, Reino Unido", "Reino Unido", "Reino Unido", true, 0.85, "Del griego thallos (brote verde), por la brillante línea espectral verde con la que Crookes lo detectó."], [82, "Pb", "Plomo", 3, null, "Conocido desde la antigüedad", "—", "—", "Antigüedad", "Antigüedad", true, 14, "Del latín plumbum, de donde vienen «plomero» y «plomada». Los romanos lo usaban en tuberías, monedas y hasta como endulzante, con consecuencias funestas."], [83, "Bi", "Bismuto", 3, 1753, "Claude-François Geoffroy", "Francesa", "París, Francia", "Francia", "Francia", true, 0.009, "Probablemente del alemán weiße Masse («masa blanca»), transformado en Wismut y latinizado como bisemutum. Se confundió con el plomo y el estaño durante siglos; Geoffroy demostró que era un metal distinto."], [84, "Po", "Polonio", 3, 1898, "Marie y Pierre Curie", "Polaca y francesa", "París, Francia", "Francia", "Polonia", true, 2e-10, "Por Polonia, la patria de Marie Curie: lo nombró deliberadamente para denunciar que su país seguía repartido entre tres imperios. Fue el primer elemento nombrado con intención política."], [85, "At", "Astato", 6, 1940, "D. Corson, K. MacKenzie y E. Segrè", "Estadounidense e italiana", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", true, 3e-20, "Del griego astatos (inestable). Aunque se sintetizó primero en el ciclotrón, existe en la naturaleza: es el elemento natural más raro; se estima que hay menos de un gramo en toda la corteza terrestre en un momento dado."], [86, "Rn", "Radón", 7, 1900, "Friedrich Ernst Dorn", "Alemana", "Halle, Alemania", "Alemania", "Alemania", true, 4e-13, "Llamado primero «emanación del radio», el gas radiactivo que brota de ese elemento; el nombre se contrajo a «radón» en 1923."], [87, "Fr", "Francio", 0, 1939, "Marguerite Perey", "Francesa", "París, Francia", "Francia", "Francia", true, 1e-18, "Por Francia, patria de Marguerite Perey, discípula de Marie Curie. Fue el último elemento descubierto en la naturaleza y no sintetizado en un laboratorio."], [88, "Ra", "Radio", 1, 1898, "Marie y Pierre Curie (con G. Bémont)", "Polaca y francesa", "París, Francia", "Francia", "Polonia", true, 9e-7, "Del latín radius (rayo), por su intensa radiactividad: sus sales brillaban en la oscuridad. Los Curie procesaron toneladas de pechblenda para obtener apenas una décima de gramo."], [89, "Ac", "Actinio", 9, 1899, "André-Louis Debierne", "Francesa", "París, Francia", "Francia", "Francia", true, 5.5e-10, "Del griego aktis (rayo, destello), por su radiactividad. Debierne era colaborador cercano de los Curie."], [90, "Th", "Torio", 9, 1829, "Jöns Jacob Berzelius", "Sueca", "Estocolmo, Suecia", "Suecia", "Suecia", true, 9.6, "Por Thor, dios nórdico del trueno. Berzelius reutilizó un nombre que había reservado años antes para un supuesto elemento que resultó ser una falsa alarma."], [91, "Pa", "Protactinio", 9, 1917, "Otto Hahn y Lise Meitner", "Alemana y austriaca", "Berlín, Alemania", "Alemania", "Alemania", true, 1.4e-6, "De protos + actinium: «antes del actinio», porque al desintegrarse genera actinio."], [92, "U", "Uranio", 9, 1789, "Martin Heinrich Klaproth", "Alemana", "Berlín, Alemania", "Alemania", "Alemania", true, 2.7, "Por el planeta Urano, descubierto solo ocho años antes (1781): Klaproth quiso celebrar el gran hallazgo astronómico de su época."], [93, "Np", "Neptunio", 9, 1940, "Edwin McMillan y Philip Abelson", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por Neptuno, el planeta que sigue a Urano, así como el neptunio sigue al uranio en la tabla. Fue el primer elemento transuránico sintetizado (existen trazas naturales mínimas)."], [94, "Pu", "Plutonio", 9, 1940, "Glenn Seaborg y colaboradores", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por Plutón, siguiendo la secuencia Urano–Neptuno–Plutón. Seaborg eligió el símbolo Pu (y no Pl) como broma privada: «pee-yew», la expresión inglesa de ¡puaj!"], [95, "Am", "Americio", 9, 1944, "Glenn Seaborg y colaboradores", "Estadounidense", "Chicago, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por América, en analogía con el europio, su gemelo químico situado justo encima en la tabla. Seaborg reveló su existencia... en un programa de radio infantil."], [96, "Cm", "Curio", 9, 1944, "Glenn Seaborg y colaboradores", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "En honor a Marie y Pierre Curie, en analogía con el gadolinio (nombrado por el científico Gadolin), su análogo superior en la tabla."], [97, "Bk", "Berkelio", 9, 1949, "S. Thompson, A. Ghiorso y G. Seaborg", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por Berkeley, la ciudad californiana donde se creó, imitando al terbio, nombrado por la aldea de Ytterby donde se descubrió."], [98, "Cf", "Californio", 9, 1950, "Thompson, Street, Ghiorso y Seaborg", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "Por el estado de California y su universidad, sede del laboratorio donde se sintetizó."], [99, "Es", "Einstenio", 9, 1952, "Equipo de Albert Ghiorso", "Estadounidense", "Atolón Enewetak (análisis en Berkeley), EUA", "Estados Unidos", "Estados Unidos", false, null, "En honor a Albert Einstein. Se encontró en los restos radiactivos de «Ivy Mike», la primera bomba termonuclear (1952); el hallazgo fue secreto militar hasta 1955."], [100, "Fm", "Fermio", 9, 1952, "Equipo de Albert Ghiorso", "Estadounidense", "Atolón Enewetak (análisis en Berkeley), EUA", "Estados Unidos", "Estados Unidos", false, null, "En honor a Enrico Fermi, arquitecto del primer reactor nuclear. Se halló junto al einstenio en los escombros de la prueba «Ivy Mike»."], [101, "Md", "Mendelevio", 9, 1955, "A. Ghiorso, G. Seaborg y colaboradores", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "En honor a Dmitri Mendeléyev, padre de la tabla periódica. Fue el primer elemento sintetizado literalmente átomo por átomo. Nombrar a un ruso en plena Guerra Fría fue un gesto notable."], [102, "No", "Nobelio", 9, 1966, "Equipo del JINR (G. Fliórov)", "Soviética (rusa)", "Dubna, Rusia (entonces URSS)", "Rusia", "Rusia", false, null, "En honor a Alfred Nobel. Su descubrimiento se disputó durante la Guerra Fría entre Berkeley, Estocolmo y Dubna; la IUPAC acreditó a Dubna, pero el nombre sueco original sobrevivió a la polémica."], [103, "Lr", "Laurencio", 9, 1961, "Albert Ghiorso y colaboradores", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "En honor a Ernest Lawrence, inventor del ciclotrón y fundador del laboratorio de Berkeley que lleva su nombre."], [104, "Rf", "Rutherfordio", 2, 1964, "Equipos del JINR (Dubna) y de Berkeley", "Soviética y estadounidense", "Dubna, Rusia (entonces URSS)", "Rusia", "Rusia", false, null, "En honor a Ernest Rutherford, padre de la física nuclear. Su nombre fue uno de los campos de batalla de las «guerras del transfermio» entre EUA y la URSS."], [105, "Db", "Dubnio", 2, 1968, "Equipos del JINR (Dubna) y de Berkeley", "Soviética y estadounidense", "Dubna, Rusia (entonces URSS)", "Rusia", "Rusia", false, null, "Por Dubna, la ciudad rusa sede del Instituto Conjunto de Investigación Nuclear (JINR), reconociendo su papel en la síntesis de elementos superpesados."], [106, "Sg", "Seaborgio", 2, 1974, "Albert Ghiorso y colaboradores", "Estadounidense", "Berkeley, Estados Unidos", "Estados Unidos", "Estados Unidos", false, null, "En honor a Glenn Seaborg: fue el primer elemento nombrado por una persona viva, algo que la IUPAC aceptó en 1997 tras años de resistencia."], [107, "Bh", "Bohrio", 2, 1981, "P. Armbruster y G. Münzenberg (GSI)", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "En honor a Niels Bohr, pionero de la estructura atómica. Se propuso «nielsbohrio», pero la IUPAC lo acortó a bohrio."], [108, "Hs", "Hasio", 2, 1984, "P. Armbruster y G. Münzenberg (GSI)", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "Del latín Hassia (Hesse), el estado alemán donde se encuentra el laboratorio GSI de Darmstadt."], [109, "Mt", "Meitnerio", 2, 1982, "P. Armbruster y G. Münzenberg (GSI)", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "En honor a Lise Meitner, codescubridora de la fisión nuclear, injustamente excluida del Nobel. Es el único elemento que honra de forma individual a una mujer científica (el curio honra a la pareja Curie)."], [110, "Ds", "Darmstatio", 2, 1994, "S. Hofmann y equipo del GSI", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "Por Darmstadt, la ciudad alemana donde se sintetizó en el laboratorio GSI."], [111, "Rg", "Roentgenio", 2, 1994, "S. Hofmann y equipo del GSI", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "En honor a Wilhelm Röntgen, descubridor de los rayos X y primer premio Nobel de Física (1901)."], [112, "Cn", "Copernicio", 2, 1996, "S. Hofmann y equipo del GSI", "Alemana", "Darmstadt, Alemania", "Alemania", "Alemania", false, null, "En honor a Nicolás Copérnico. El nombre se anunció oficialmente el 19 de febrero de 2010, aniversario 537 de su nacimiento."], [113, "Nh", "Nihonio", 3, 2004, "Kosuke Morita y equipo de RIKEN", "Japonesa", "Wako, Japón", "Japón", "Japón", false, null, "Del japonés Nihon (Japón, «tierra del sol naciente»): es el primer elemento descubierto en Asia. Al equipo le tomó nueve años producir apenas tres átomos."], [114, "Fl", "Flerovio", 3, 1998, "Equipos del JINR (Dubna) y de Livermore", "Rusa y estadounidense", "Dubna, Rusia", "Rusia", "Rusia", false, null, "Por Gueorgui Fliórov, físico soviético que alertó a Stalin sobre la bomba atómica y fundó el laboratorio de Dubna que lleva su nombre."], [115, "Mc", "Moscovio", 3, 2003, "Equipos del JINR (Dubna) y de Livermore", "Rusa y estadounidense", "Dubna, Rusia", "Rusia", "Rusia", false, null, "Por la región (óblast) de Moscú, donde se encuentra el laboratorio de Dubna."], [116, "Lv", "Livermorio", 3, 2000, "Equipos del JINR (Dubna) y de Livermore", "Rusa y estadounidense", "Dubna, Rusia", "Rusia", "Rusia", false, null, "Por el Laboratorio Nacional Lawrence Livermore (California), socio estadounidense de Dubna en su síntesis."], [117, "Ts", "Teneso", 6, 2010, "Equipos del JINR, Oak Ridge y Livermore", "Rusa y estadounidense", "Dubna, Rusia", "Rusia", "Rusia", false, null, "Por el estado de Tennessee, sede del laboratorio de Oak Ridge, que fabricó el rarísimo blanco de berkelio necesario para su síntesis."], [118, "Og", "Oganesón", 7, 2002, "Equipos del JINR (Dubna) y de Livermore", "Rusa y estadounidense", "Dubna, Rusia", "Rusia", "Rusia", false, null, "En honor a Yuri Oganesián, líder de la síntesis de elementos superpesados: es apenas la segunda persona viva homenajeada con un elemento, después de Seaborg."]];
+const ELEMENTS = D.map(e => ({
+  z: e[0],
+  sym: e[1],
+  nombre: e[2],
+  cat: e[3],
+  año: e[4],
+  descubridor: e[5],
+  nacionalidad: e[6],
+  lugar: e[7],
+  paisStat: e[8],
+  nacStat: e[9],
+  natural: e[10],
+  ab: e[11],
+  etim: e[12]
+}));
+
+/* Posición en la cuadrícula (fila, columna) */
+function pos(z) {
+  if (z === 1) return [1, 1];
+  if (z === 2) return [1, 18];
+  if (z <= 4) return [2, z - 2];
+  if (z <= 10) return [2, z + 8];
+  if (z <= 12) return [3, z - 10];
+  if (z <= 18) return [3, z];
+  if (z <= 36) return [4, z - 18];
+  if (z <= 54) return [5, z - 36];
+  if (z <= 56) return [6, z - 54];
+  if (z <= 71) return [9, z - 54]; // lantánidos
+  if (z <= 86) return [6, z - 68];
+  if (z <= 88) return [7, z - 86];
+  if (z <= 103) return [10, z - 86]; // actínidos
+  return [7, z - 100];
+}
+function fmtAb(v) {
+  if (v == null) return "No aplica (sintético)";
+  if (v >= 1000) return v.toLocaleString("es-MX") + " mg/kg";
+  if (v >= 0.001) return v.toLocaleString("es-MX", {
+    maximumFractionDigits: 4
+  }) + " mg/kg";
+  return v.toExponential(1).replace(".", ",") + " mg/kg";
+}
+
+/* ── Componentes ───────────────────────────────────────────── */
+
+function Chip({
+  el,
+  onPick
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    className: "chip",
+    style: {
+      "--c": CAT_COLORS[el.cat]
+    },
+    onClick: () => onPick(el),
+    title: el.nombre
+  }, el.sym);
+}
+
+/* ── Origen de los nombres ─────────────────────────────────── */
+
+const ORIGEN_NOMBRE = [{
+  label: "Lugares (topónimos)",
+  desc: "Países, ciudades, regiones, ríos y continentes. La estrella es Ytterby, una diminuta aldea sueca cuya cantera bautizó cuatro elementos (itrio, terbio, erbio, iterbio).",
+  zs: [12, 21, 25, 29, 31, 32, 38, 39, 44, 63, 65, 67, 68, 69, 70, 71, 72, 75, 84, 87, 95, 97, 98, 105, 108, 110, 113, 115, 116, 117]
+}, {
+  label: "Propiedades y apariencia",
+  desc: "Lo que el elemento hace o aparenta: el «generador de agua», el «perezoso», el «oculto», el «pesado», el «inestable»… Incluye metáforas mineras como la «baba de lobo» (wolframio) o la despectiva «platina».",
+  zs: [1, 7, 8, 9, 10, 15, 18, 30, 35, 36, 43, 54, 56, 57, 60, 66, 74, 76, 78, 83, 85, 86, 88, 89, 91]
+}, {
+  label: "Personas",
+  desc: "Homenajes a científicos: de Mendeléyev y los Curie a Einstein, Bohr y Meitner. Solo dos lo recibieron en vida: Seaborg y Oganesián.",
+  zs: [62, 64, 96, 99, 100, 101, 102, 103, 104, 106, 107, 109, 111, 112, 114, 118]
+}, {
+  label: "Minerales y sustancias de origen",
+  desc: "El mineral o la sustancia de donde se aislaron: berilo, bórax, alumbre, potasa, cal, pedernal, circón, oropimente…",
+  zs: [3, 4, 5, 11, 13, 14, 19, 20, 33, 40, 42, 51]
+}, {
+  label: "Mitología y leyendas",
+  desc: "Titanes y dioses griegos y nórdicos (Tántalo, Níobe, Thor, Prometeo, Vanadis) y hasta duendes de las minas alemanas: el Kobold del cobalto y el diablillo Nick del níquel.",
+  zs: [22, 23, 27, 28, 41, 48, 61, 73, 77, 90]
+}, {
+  label: "Colores",
+  desc: "Bautizados por el color de sus compuestos, vapores o líneas espectrales: verde amarillento, rojo profundo, azul cielo, índigo, violeta, rosa.",
+  zs: [17, 24, 37, 45, 49, 53, 55, 59, 81]
+}, {
+  label: "Astros y cuerpos celestes",
+  desc: "El Sol, la Luna, la Tierra, planetas y asteroides: la secuencia Urano–Neptunio–Plutonio calcó al cielo en la tabla.",
+  zs: [2, 34, 46, 52, 58, 80, 92, 93, 94]
+}, {
+  label: "Herencia de la antigüedad",
+  desc: "Nombres latinos que la química heredó sin un «bautizo» moderno: carbo, sulphur, ferrum, argentum, stannum, aurum, plumbum.",
+  zs: [6, 16, 26, 47, 50, 79, 82]
+}];
+const ORIGEN_DE = {};
+ORIGEN_NOMBRE.forEach(c => c.zs.forEach(z => {
+  ORIGEN_DE[z] = c.label;
+}));
+function BarChart({
+  data,
+  onPick,
+  unit
+}) {
+  const max = Math.max(...data.map(d => d.items.length));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "bars"
+  }, data.map(d => /*#__PURE__*/React.createElement("div", {
+    className: "barRow",
+    key: d.label
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "barLabel"
+  }, d.label), d.desc && /*#__PURE__*/React.createElement("p", {
+    className: "barDesc"
+  }, d.desc), /*#__PURE__*/React.createElement("div", {
+    className: "barTrack"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "barFill",
+    style: {
+      width: `${d.items.length / max * 100}%`
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "barCount"
+  }, d.items.length, " ", unit)), /*#__PURE__*/React.createElement("div", {
+    className: "chipRow"
+  }, d.items.map(el => /*#__PURE__*/React.createElement(Chip, {
+    key: el.z,
+    el: el,
+    onPick: onPick
+  }))))));
+}
+function Detail({
+  el,
+  onClose
+}) {
+  if (!el) return null;
+  const c = CAT_COLORS[el.cat];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "overlay",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    onClick: e => e.stopPropagation(),
+    style: {
+      "--c": c
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "watermark"
+  }, el.sym), /*#__PURE__*/React.createElement("button", {
+    className: "close",
+    onClick: onClose,
+    "aria-label": "Cerrar"
+  }, "\u2715"), /*#__PURE__*/React.createElement("div", {
+    className: "cardHead"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bigSym"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "bigZ"
+  }, el.z), el.sym), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    className: "cardName"
+  }, el.nombre), /*#__PURE__*/React.createElement("div", {
+    className: "badges"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: c + "22",
+      color: c,
+      borderColor: c + "66"
+    }
+  }, CATS[el.cat]), /*#__PURE__*/React.createElement("span", {
+    className: "badge " + (el.natural ? "bNat" : "bLab")
+  }, el.natural ? "Se encuentra en la naturaleza" : "Creado en laboratorio"), ORIGEN_DE[el.z] && /*#__PURE__*/React.createElement("span", {
+    className: "badge bNom"
+  }, "Nombre: ", ORIGEN_DE[el.z])))), /*#__PURE__*/React.createElement("div", {
+    className: "section"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "secTitle"
+  }, "Descubrimiento"), /*#__PURE__*/React.createElement("div", {
+    className: "grid2"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, "Descubridor"), /*#__PURE__*/React.createElement("div", {
+    className: "v"
+  }, el.descubridor)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, "Nacionalidad"), /*#__PURE__*/React.createElement("div", {
+    className: "v"
+  }, el.nacionalidad)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, "Lugar"), /*#__PURE__*/React.createElement("div", {
+    className: "v"
+  }, el.lugar)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, "A\xF1o"), /*#__PURE__*/React.createElement("div", {
+    className: "v"
+  }, el.año == null ? "Antigüedad" : el.z === 33 ? "c. " + el.año : el.año)))), /*#__PURE__*/React.createElement("div", {
+    className: "section"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "secTitle"
+  }, "Origen del nombre"), /*#__PURE__*/React.createElement("p", {
+    className: "etim"
+  }, el.etim)), /*#__PURE__*/React.createElement("div", {
+    className: "section"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "secTitle"
+  }, "Abundancia en la corteza terrestre"), /*#__PURE__*/React.createElement("p", {
+    className: "etim"
+  }, fmtAb(el.ab)))));
+}
+
+/* ── Estadísticas ──────────────────────────────────────────── */
+
+const YEAR_BINS = [["Antigüedad", e => e.año == null], ["1200 – 1699", e => e.año != null && e.año < 1700], ["1700 – 1749", e => e.año >= 1700 && e.año < 1750], ["1750 – 1799", e => e.año >= 1750 && e.año < 1800], ["1800 – 1849", e => e.año >= 1800 && e.año < 1850], ["1850 – 1899", e => e.año >= 1850 && e.año < 1900], ["1900 – 1949", e => e.año >= 1900 && e.año < 1950], ["1950 – 1999", e => e.año >= 1950 && e.año < 2000], ["2000 – hoy", e => e.año >= 2000]];
+function groupBy(key) {
+  const map = new Map();
+  ELEMENTS.forEach(e => {
+    const k = e[key];
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(e);
+  });
+  return [...map.entries()].map(([label, items]) => ({
+    label: label === "Antigüedad" ? "Conocidos desde la antigüedad" : label,
+    items
+  })).sort((a, b) => b.items.length - a.items.length);
+}
+function Stats({
+  onPick
+}) {
+  const [tab, setTab] = React.useState("nac");
+  const tabs = [["nac", "Nacionalidad del descubridor"], ["pais", "País de descubrimiento"], ["año", "Año de descubrimiento"], ["origen", "Naturaleza vs. laboratorio"], ["ab", "Abundancia"], ["nom", "Origen del nombre"]];
+  const byNom = React.useMemo(() => ORIGEN_NOMBRE.map(c => ({
+    label: c.label,
+    desc: c.desc,
+    items: ELEMENTS.filter(e => c.zs.includes(e.z))
+  })).sort((a, b) => b.items.length - a.items.length), []);
+  const byNac = React.useMemo(() => groupBy("nacStat"), []);
+  const byPais = React.useMemo(() => groupBy("paisStat"), []);
+  const byYear = React.useMemo(() => YEAR_BINS.map(([label, f]) => ({
+    label,
+    items: ELEMENTS.filter(f)
+  })), []);
+  const nat = ELEMENTS.filter(e => e.natural);
+  const lab = ELEMENTS.filter(e => !e.natural);
+  const byAb = React.useMemo(() => ELEMENTS.filter(e => e.ab != null).sort((a, b) => b.ab - a.ab), []);
+  const logMin = Math.log10(1e-20),
+    logMax = Math.log10(461000);
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "subTabs"
+  }, tabs.map(([id, label]) => /*#__PURE__*/React.createElement("button", {
+    key: id,
+    className: "subTab" + (tab === id ? " on" : ""),
+    onClick: () => setTab(id)
+  }, label))), tab === "nac" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Elementos agrupados por la nacionalidad del descubridor principal. Los conocidos desde la antig\xFCedad no tienen descubridor registrado. Toca cualquier s\xEDmbolo para ver su historia."), /*#__PURE__*/React.createElement(BarChart, {
+    data: byNac,
+    onPick: onPick,
+    unit: ""
+  })), tab === "pais" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Pa\xEDs (con las fronteras actuales) donde ocurri\xF3 el descubrimiento o la s\xEDntesis. Toca cualquier s\xEDmbolo para ver su historia."), /*#__PURE__*/React.createElement(BarChart, {
+    data: byPais,
+    onPick: onPick,
+    unit: ""
+  })), tab === "año" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "La fiebre de descubrimientos del siglo XIX (electr\xF3lisis, espectroscop\xEDa y tierras raras) y la era nuclear del siglo XX destacan claramente."), /*#__PURE__*/React.createElement(BarChart, {
+    data: byYear,
+    onPick: onPick,
+    unit: ""
+  })), tab === "origen" && /*#__PURE__*/React.createElement("div", {
+    className: "twoCol"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "panel"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "panelNum",
+    style: {
+      color: "#8EDB8E"
+    }
+  }, nat.length), /*#__PURE__*/React.createElement("div", {
+    className: "panelTitle"
+  }, "Se encuentran en la naturaleza"), /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Del hidr\xF3geno al uranio, salvo dos huecos que la naturaleza dej\xF3 casi vac\xEDos. Incluye elementos rar\xEDsimos como el astato y el francio, presentes solo en trazas."), /*#__PURE__*/React.createElement("div", {
+    className: "chipRow"
+  }, nat.map(el => /*#__PURE__*/React.createElement(Chip, {
+    key: el.z,
+    el: el,
+    onPick: onPick
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "panel"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "panelNum",
+    style: {
+      color: "#C29CEC"
+    }
+  }, lab.length), /*#__PURE__*/React.createElement("div", {
+    className: "panelTitle"
+  }, "Creados en laboratorio"), /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "El tecnecio y el prometio (huecos de la tabla natural) m\xE1s los transur\xE1nicos, sintetizados en ciclotrones y aceleradores desde 1937."), /*#__PURE__*/React.createElement("div", {
+    className: "chipRow"
+  }, lab.map(el => /*#__PURE__*/React.createElement(Chip, {
+    key: el.z,
+    el: el,
+    onPick: onPick
+  }))))), tab === "nom" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "\xBFDe d\xF3nde vienen los 118 nombres? Los clasificamos en ocho familias seg\xFAn el motivo del bautizo. Toca cualquier s\xEDmbolo para leer la historia completa de su nombre."), /*#__PURE__*/React.createElement(BarChart, {
+    data: byNom,
+    onPick: onPick,
+    unit: ""
+  })), tab === "ab" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Abundancia en la corteza terrestre (mg por kg de corteza), de mayor a menor, en escala logar\xEDtmica: entre el ox\xEDgeno y el astato hay 25 \xF3rdenes de magnitud. Los ", lab.length, " elementos sint\xE9ticos no aparecen. Toca un s\xEDmbolo para ver su historia."), /*#__PURE__*/React.createElement("div", {
+    className: "abList"
+  }, byAb.map((el, i) => {
+    const w = (Math.log10(el.ab) - logMin) / (logMax - logMin) * 100;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "abRow",
+      key: el.z
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "abRank"
+    }, i + 1), /*#__PURE__*/React.createElement(Chip, {
+      el: el,
+      onPick: onPick
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "abName"
+    }, el.nombre), /*#__PURE__*/React.createElement("div", {
+      className: "abTrack"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "barFill",
+      style: {
+        width: `${Math.max(w, 1)}%`
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "abVal"
+    }, fmtAb(el.ab)));
+  }))));
+}
+
+/* ── Comentarios ───────────────────────────────────────────── */
+
+const COMMENTS_KEY = "comentarios-app";
+function Comentarios() {
+  const [items, setItems] = React.useState(null);
+  const [nombre, setNombre] = React.useState("");
+  const [texto, setTexto] = React.useState("");
+  const [status, setStatus] = React.useState("");
+  const cargar = async () => {
+    try {
+      const r = await window.storage.get(COMMENTS_KEY, true);
+      setItems(r && r.value ? JSON.parse(r.value) : []);
+    } catch (e) {
+      setItems([]);
+    }
+  };
+  React.useEffect(() => {
+    cargar();
+  }, []);
+  const enviar = async () => {
+    const t = texto.trim();
+    if (!t) {
+      setStatus("Escribe un comentario antes de publicar.");
+      return;
+    }
+    setStatus("Publicando…");
+    try {
+      let prev = [];
+      try {
+        const r = await window.storage.get(COMMENTS_KEY, true);
+        if (r && r.value) prev = JSON.parse(r.value);
+      } catch (e) {/* aún no hay comentarios */}
+      const nuevo = {
+        n: (nombre.trim() || "Anónimo").slice(0, 40),
+        t: t.slice(0, 600),
+        f: new Date().toISOString()
+      };
+      const lista = [nuevo, ...prev].slice(0, 300);
+      await window.storage.set(COMMENTS_KEY, JSON.stringify(lista), true);
+      setItems(lista);
+      setTexto("");
+      setStatus("¡Gracias por tu comentario!");
+    } catch (e) {
+      setStatus("No se pudo guardar el comentario. Intenta de nuevo.");
+    }
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "comWrap"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Cu\xE9ntanos qu\xE9 te pareci\xF3 la aplicaci\xF3n o qu\xE9 historia te sorprendi\xF3 m\xE1s. Los comentarios son p\xFAblicos: cualquier visitante puede leerlos."), /*#__PURE__*/React.createElement("div", {
+    className: "cForm"
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "cInput",
+    type: "text",
+    placeholder: "Tu nombre (opcional)",
+    value: nombre,
+    maxLength: 40,
+    onChange: e => setNombre(e.target.value)
+  }), /*#__PURE__*/React.createElement("textarea", {
+    className: "cArea",
+    placeholder: "Escribe tu comentario\u2026",
+    value: texto,
+    maxLength: 600,
+    rows: 4,
+    onChange: e => setTexto(e.target.value)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "cActions"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "cStatus"
+  }, status), /*#__PURE__*/React.createElement("button", {
+    className: "cBtn",
+    onClick: enviar
+  }, "Publicar comentario"))), items == null && /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "Cargando comentarios\u2026"), items != null && items.length === 0 && /*#__PURE__*/React.createElement("p", {
+    className: "hint"
+  }, "A\xFAn no hay comentarios. \xA1S\xE9 la primera persona en dejar uno!"), items != null && items.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "cList"
+  }, items.map((c, i) => /*#__PURE__*/React.createElement("div", {
+    className: "cItem",
+    key: i
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cHead"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "cName"
+  }, c.n), /*#__PURE__*/React.createElement("span", {
+    className: "cDate"
+  }, new Date(c.f).toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }))), /*#__PURE__*/React.createElement("p", {
+    className: "cText"
+  }, c.t)))));
+}
+
+/* ── App ───────────────────────────────────────────────────── */
+
+function App() {
+  const [view, setView] = React.useState("tabla");
+  const [sel, setSel] = React.useState(null);
+  const [visitas, setVisitas] = React.useState(null);
+  const compartido = !!window.STORAGE_COMPARTIDO;
+  React.useEffect(() => {
+    if (!compartido) return; // sin Firebase el contador sería solo de este navegador
+    (async () => {
+      try {
+        let n = 0;
+        try {
+          const r = await window.storage.get("contador-visitas", true);
+          if (r && r.value) n = parseInt(r.value, 10) || 0;
+        } catch (e) {/* primera visita */}
+        n += 1;
+        await window.storage.set("contador-visitas", String(n), true);
+        setVisitas(n);
+      } catch (e) {
+        setVisitas(null);
+      }
+    })();
+  }, []);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "app"
+  }, /*#__PURE__*/React.createElement("style", null, CSS), /*#__PURE__*/React.createElement("header", {
+    className: "head"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "brand"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "kicker"
+  }, "Serie \xB7 Saber en un clic"), /*#__PURE__*/React.createElement("span", {
+    className: "byline"
+  }, "Por Arturo Ortega Mor\xE1n"), /*#__PURE__*/React.createElement("h1", {
+    className: "title"
+  }, "Historias de la Tabla Peri\xF3dica", /*#__PURE__*/React.createElement("small", null, "118 elementos \xB7 26 siglos de descubrimientos"))), /*#__PURE__*/React.createElement("a", {
+    className: "badgeSeries",
+    href: "../",
+    title: "Ver todas las entregas de la serie"
+  }, "Saber en un clic")), /*#__PURE__*/React.createElement("div", {
+    className: "navRow"
+  }, /*#__PURE__*/React.createElement("nav", {
+    className: "tabs"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "tab" + (view === "tabla" ? " on" : ""),
+    onClick: () => setView("tabla")
+  }, "Tabla peri\xF3dica"), /*#__PURE__*/React.createElement("button", {
+    className: "tab" + (view === "stats" ? " on" : ""),
+    onClick: () => setView("stats")
+  }, "Estad\xEDsticas"), compartido && /*#__PURE__*/React.createElement("button", {
+    className: "tab" + (view === "com" ? " on" : ""),
+    onClick: () => setView("com")
+  }, "Comentarios")), visitas != null && /*#__PURE__*/React.createElement("div", {
+    className: "visitas"
+  }, "\uD83D\uDC41 ", visitas.toLocaleString("es-MX"), " ", visitas === 1 ? "visita" : "visitas")), view === "tabla" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "intro"
+  }, "Qui\xE9n descubri\xF3 cada elemento, d\xF3nde, cu\xE1ndo \u2014 y la historia detr\xE1s de cada nombre. ", /*#__PURE__*/React.createElement("b", null, "Pulsa cualquier elemento"), " para conocer su historia."), /*#__PURE__*/React.createElement("p", {
+    className: "rotateHint"
+  }, "\u2194 Desliza la tabla hacia los lados, o ", /*#__PURE__*/React.createElement("b", null, "gira tu celular"), " para verla completa."), /*#__PURE__*/React.createElement("div", {
+    className: "tableWrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ptable"
+  }, ELEMENTS.map(el => {
+    const [r, c] = pos(el.z);
+    return /*#__PURE__*/React.createElement("button", {
+      key: el.z,
+      className: "cell",
+      style: {
+        gridRow: r,
+        gridColumn: c,
+        "--c": CAT_COLORS[el.cat]
+      },
+      onClick: () => setSel(el)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "cz"
+    }, el.z), /*#__PURE__*/React.createElement("span", {
+      className: "cs"
+    }, el.sym));
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "lanNote",
+    style: {
+      gridRow: 6,
+      gridColumn: 3
+    }
+  }, "57\u201371"), /*#__PURE__*/React.createElement("div", {
+    className: "lanNote",
+    style: {
+      gridRow: 7,
+      gridColumn: 3
+    }
+  }, "89\u2013103"))), /*#__PURE__*/React.createElement("div", {
+    className: "legend"
+  }, CATS.map((c, i) => /*#__PURE__*/React.createElement("span", {
+    className: "legItem",
+    key: c
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dot",
+    style: {
+      background: CAT_COLORS[i]
+    }
+  }), c)))), view === "stats" && /*#__PURE__*/React.createElement(Stats, {
+    onPick: setSel
+  }), view === "com" && compartido && /*#__PURE__*/React.createElement(Comentarios, null), /*#__PURE__*/React.createElement(Detail, {
+    el: sel,
+    onClose: () => setSel(null)
+  }), /*#__PURE__*/React.createElement("footer", {
+    className: "foot"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "credit"
+  }, "Serie \xABSaber en un clic\xBB \xB7 Historias de la Tabla Peri\xF3dica \xB7 Por Arturo Ortega Mor\xE1n"), /*#__PURE__*/React.createElement("div", {
+    className: "otras"
+  }, "Otra entrega de la serie: ", /*#__PURE__*/React.createElement("a", {
+    href: "../mentes-brillantes/"
+  }, "Mentes brillantes \u2014 El Congreso Solvay de 1927"), " \xB7 ", /*#__PURE__*/React.createElement("a", {
+    href: "../"
+  }, "Ver todas las entregas de \xABSaber en un clic\xBB")), "A\xF1os y atribuciones seg\xFAn el consenso hist\xF3rico habitual; en descubrimientos disputados se indica el descubridor principal. Abundancias: valores aproximados para la corteza terrestre (CRC Handbook).", /*#__PURE__*/React.createElement("div", {
+    className: "copy"
+  }, "\xA9 2026 Arturo Ortega Mor\xE1n. Serie \xABSaber en un clic\xBB. Todos los derechos reservados.")));
+}
+
+/* ── Estilos ───────────────────────────────────────────────── */
+
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap');
+
+* { box-sizing: border-box; }
+.app {
+  min-height: 100vh; background: #101725; color: #E8EDF5;
+  font-family: 'Work Sans', system-ui, sans-serif; padding: 28px clamp(14px, 4vw, 48px) 40px;
+}
+.app > *:not(.overlay) { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end;
+  border-bottom: 3px double #E8EDF5; padding-bottom: 12px; margin-bottom: 18px; }
+.brand { display: flex; flex-direction: column; }
+.kicker { font-size: 11.5px; letter-spacing: .32em; text-transform: uppercase; font-weight: 600; color: #E8B84B; }
+.byline { font-size: 13.5px; font-weight: 500; color: #E8EDF5; margin: 4px 0 6px; letter-spacing: .02em; }
+.title { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(30px, 5vw, 48px); line-height: 1.02; margin: .1em 0 0; letter-spacing: -.01em; }
+.title small { display: block; font-weight: 400; font-style: italic; font-size: .4em; color: #A5B1C6; letter-spacing: 0; margin-top: .4em; }
+.badgeSeries:hover { background: #E8EDF5; color: #101725; }
+.badgeSeries { color: inherit; text-decoration: none; font-family: 'Fraunces', Georgia, serif; border: 2px solid #E8EDF5; padding: 6px 12px; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
+.navRow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.visitas { color: #A5B1C6; font-size: 12.5px; background: #1A2334; border: 1px solid #2B3750; border-radius: 999px; padding: 5px 14px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.intro { color: #C6D0E0; font-size: 15px; line-height: 1.6; margin: 0 0 10px; max-width: 80ch; }
+.intro b { color: #E8EDF5; }
+.rotateHint { display: none; font-size: 13.5px; background: #1A2334; border-left: 3px solid #E8B84B; padding: 7px 11px; margin: 0 0 10px; color: #E8EDF5; }
+.otras { margin-top: 6px; }
+.otras a { color: #E8B84B; }
+.copy { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2B3750; color: #A5B1C6; font-size: 12.5px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .rotateHint { display: block; }
+  .badgeSeries { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .app { padding-top: 12px; }
+  .head { padding-bottom: 6px; margin-bottom: 10px; }
+  .badgeSeries { display: none; }
+  .kicker { font-size: 10px; }
+  .byline { font-size: 12px; margin: 1px 0 2px; }
+  .title { font-size: 24px; }
+  .title small { display: inline; font-size: .55em; margin-left: .5em; }
+  .tab, .subTab { padding: 6px 13px; font-size: 13px; }
+  .intro { font-size: 13px; margin-bottom: 6px; }
+  .ptable { grid-auto-rows: minmax(36px, auto); min-width: 0; }
+}
+.tab, .subTab {
+  background: #1A2334; color: #C6D0E0; border: 1px solid #2B3750; border-radius: 999px;
+  padding: 9px 18px; font-size: 14px; cursor: pointer; font-family: inherit;
+}
+.tab.on, .subTab.on { background: #E8B84B; border-color: #E8B84B; color: #1A1408; font-weight: 600; }
+.tab:focus-visible, .subTab:focus-visible, .cell:focus-visible, .chip:focus-visible, .cBtn:focus-visible { outline: 2px solid #E8B84B; outline-offset: 2px; }
+
+.hint { color: #A5B1C6; font-size: 13.5px; max-width: 90ch; line-height: 1.6; }
+
+.tableWrap { overflow-x: auto; padding-bottom: 8px; }
+.ptable {
+  display: grid; grid-template-columns: repeat(18, minmax(38px, 1fr));
+  grid-auto-rows: minmax(44px, auto); gap: 4px; min-width: 780px; margin-top: 6px;
+}
+.cell {
+  position: relative; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  background: color-mix(in srgb, var(--c) 14%, #131B2B); color: var(--c);
+  border-radius: 6px; cursor: pointer; padding: 3px 4px; text-align: left;
+  transition: transform .08s ease, background .12s ease; font-family: inherit;
+}
+.cell:hover { background: color-mix(in srgb, var(--c) 32%, #131B2B); transform: translateY(-2px); z-index: 2; }
+.cz { display: block; font-size: 9px; opacity: .75; }
+.cs { display: block; font-size: 15px; font-weight: 600; font-family: 'Fraunces', Georgia, serif; }
+.lanNote { color: #5D6A83; font-size: 10px; align-self: center; justify-self: center; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; }
+.legItem { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #A5B1C6; }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.overlay { position: fixed; inset: 0; background: rgba(6,10,18,.72); display: grid; place-items: center; padding: 18px; z-index: 50; }
+.card {
+  position: relative; overflow: hidden; width: min(680px, 100%); max-height: 88vh; overflow-y: auto;
+  background: #161F31; border: 1px solid #2B3750; border-top: 3px solid var(--c);
+  border-radius: 14px; padding: 26px 28px;
+}
+.watermark {
+  position: absolute; right: -10px; top: -34px; font-family: 'Fraunces', Georgia, serif;
+  font-size: 180px; font-weight: 700; color: var(--c); opacity: .07; pointer-events: none; line-height: 1;
+}
+.close { position: absolute; top: 12px; right: 12px; background: #1F2A40; color: #C6D0E0; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; }
+.cardHead { display: flex; gap: 18px; align-items: center; margin-bottom: 14px; }
+.bigSym { font-family: 'Fraunces', Georgia, serif; font-size: 54px; font-weight: 700; color: var(--c); line-height: 1; }
+.bigZ { display: block; font-size: 14px; font-weight: 500; opacity: .8; }
+.cardName { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; margin: 0 0 8px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid; }
+.bNat { background: #1E3323; color: #8EDB8E; border-color: #3D6647; }
+.bLab { background: #2A2340; color: #C29CEC; border-color: #57468A; }
+.bNom { background: #332B12; color: #E8B84B; border-color: #6E5A24; }
+.barDesc { margin: 0 0 7px; color: #A5B1C6; font-size: 13px; line-height: 1.55; max-width: 85ch; }
+
+.section { border-top: 1px solid #2B3750; padding: 14px 0 4px; margin-top: 12px; }
+.secTitle { font-size: 11.5px; letter-spacing: .13em; text-transform: uppercase; color: #E8B84B; margin-bottom: 10px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.k { font-size: 11.5px; color: #7C8AA5; margin-bottom: 2px; }
+.v { font-size: 14.5px; }
+.etim { margin: 0; font-size: 14.5px; line-height: 1.65; color: #D6DEEC; }
+
+.subTabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.bars { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
+.barLabel { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.barTrack { position: relative; background: #1A2334; border-radius: 6px; height: 22px; overflow: hidden; margin-bottom: 7px; }
+.barFill { height: 100%; background: linear-gradient(90deg, #B58A2E, #E8B84B); border-radius: 6px; }
+.barCount { position: absolute; right: 8px; top: 2px; font-size: 12px; color: #E8EDF5; }
+.chipRow { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 12px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, #131B2B);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 5px; padding: 3px 7px; cursor: pointer;
+}
+.chip:hover { background: color-mix(in srgb, var(--c) 32%, #131B2B); }
+
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+@media (max-width: 720px) { .twoCol { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+.panel { background: #161F31; border: 1px solid #2B3750; border-radius: 12px; padding: 20px; }
+.panelNum { font-family: 'Fraunces', Georgia, serif; font-size: 46px; font-weight: 700; line-height: 1; }
+.panelTitle { font-weight: 600; margin: 4px 0 6px; }
+
+.abList { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.abRow { display: grid; grid-template-columns: 28px 44px minmax(80px, 130px) 1fr minmax(90px, auto); gap: 8px; align-items: center; }
+.abRank { color: #7C8AA5; font-size: 12px; text-align: right; }
+.abName { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abTrack { background: #1A2334; border-radius: 5px; height: 12px; overflow: hidden; }
+.abVal { font-size: 12px; color: #A5B1C6; text-align: right; white-space: nowrap; }
+@media (max-width: 640px) { .abRow { grid-template-columns: 24px 40px 1fr minmax(80px, auto); } .abTrack { display: none; } }
+
+.foot { margin-top: 34px; color: #5D6A83; font-size: 12px; max-width: 100ch; line-height: 1.6; }
+.credit { font-family: 'Fraunces', Georgia, serif; font-size: 15px; color: #E8B84B; margin-bottom: 6px; }
+.foot { border-top: 1px solid #2B3750; padding-top: 14px; }
+
+.comWrap { max-width: 760px; }
+.cForm { background: #161F31; border: 1px solid #2B3750; border-radius: 12px; padding: 18px; margin: 12px 0 22px; display: flex; flex-direction: column; gap: 10px; }
+.cInput, .cArea {
+  background: #101725; border: 1px solid #2B3750; border-radius: 8px; color: #E8EDF5;
+  padding: 10px 12px; font-family: inherit; font-size: 14px; width: 100%;
+}
+.cInput::placeholder, .cArea::placeholder { color: #7C8AA5; }
+.cArea { resize: vertical; }
+.cInput:focus, .cArea:focus { outline: 2px solid #E8B84B; outline-offset: 1px; }
+.cActions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cStatus { color: #A5B1C6; font-size: 13px; }
+.cBtn { background: #E8B84B; color: #1A1408; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; }
+.cBtn:hover { background: #F2C765; }
+.cList { display: flex; flex-direction: column; gap: 10px; }
+.cItem { background: #161F31; border: 1px solid #2B3750; border-radius: 10px; padding: 14px 16px; }
+.cHead { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.cName { font-weight: 600; color: #E8B84B; font-size: 14px; }
+.cDate { color: #7C8AA5; font-size: 12px; }
+.cText { margin: 0; font-size: 14px; line-height: 1.6; color: #D6DEEC; white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: reduce) { .cell, .cell:hover { transition: none; transform: none; } }
+`;
+ReactDOM.createRoot(document.getElementById("root")).render( /*#__PURE__*/React.createElement(App, null));
+</script>
+</body>
+</html>

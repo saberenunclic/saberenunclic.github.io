@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber en un clic · Aplicaciones educativas por Arturo Ortega Morán</title>
+<meta name="description" content="Saber en un clic: serie de aplicaciones educativas interactivas sobre ciencia e historia, por Arturo Ortega Morán.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe6; --paper2:#e9e0d0; --ink:#231c14; --muted:#6c5f50; --line:#d3c4ab;
+  --accent:#b4502a; --card:#fdfaf4;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;line-height:1.55;
+  background-image:radial-gradient(circle at 15% 0%,rgba(255,255,255,.6),transparent 55%);min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+
+/* Encabezado */
+header{border-bottom:3px double var(--ink);padding-bottom:18px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.kicker{font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.byline{display:block;font-size:.9rem;font-weight:500;margin:4px 0 4px;letter-spacing:.02em}
+h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(2.6rem,8vw,4.6rem);line-height:.95;margin:.08em 0 0;letter-spacing:-.02em}
+h1 .clic{color:var(--accent)}
+.tagline{font-family:Fraunces,serif;font-style:italic;font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);margin:.5em 0 0;max-width:34ch}
+.count{font-family:Fraunces,serif;text-align:right;line-height:1}
+.count b{font-size:3rem;font-weight:800;display:block}
+.count span{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-family:"Work Sans",sans-serif;font-weight:600}
+
+/* Herramientas */
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;font:inherit;font-size:.95rem;padding:10px 14px 10px 38px;border:1.5px solid var(--ink);background:var(--card);border-radius:999px;color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.6}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:.88rem;font-weight:500;background:transparent;border:1.5px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--ink);color:var(--paper)}
+.chips button:hover:not(.on){background:var(--paper2)}
+
+/* Tarjetas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -20px rgba(35,28,20,.6)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.thumb{aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.15)}
+.thumb svg{display:block;width:100%;height:100%}
+.new{position:absolute;top:12px;left:12px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.meta .tema{color:var(--accent)}
+.card h2{font-family:Fraunces,serif;font-size:1.5rem;line-height:1.1;margin:.35em 0 .1em}
+.card h3{font-family:Fraunces,serif;font-style:italic;font-weight:400;font-size:1rem;color:var(--muted);margin:0 0 .6em}
+.card p{margin:0 0 14px;font-size:.95rem}
+.open{margin-top:auto;font-weight:600;font-size:.92rem;color:var(--ink)}
+.card:hover .open{color:var(--accent)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0;font-style:italic}
+
+/* Pie */
+.about{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--line);padding-top:24px}
+.about h4{font-family:Fraunces,serif;font-size:1.15rem;margin:0 0 6px}
+.about p{margin:0;font-size:.93rem;color:var(--muted)}
+footer{margin-top:30px;font-size:.8rem;color:var(--muted);border-top:3px double var(--ink);padding-top:12px}
+@media (max-width:640px){
+  .count{text-align:left}
+  .about{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="kicker">Serie de aplicaciones educativas</span>
+      <span class="byline">Por Arturo Ortega Morán</span>
+      <h1>Saber en un <span class="clic">clic</span></h1>
+      <p class="tagline">Historias de la ciencia y del mundo que se descubren pulsando.</p>
+    </div>
+    <div class="count"><b id="total">0</b><span>entregas</span></div>
+  </header>
+
+  <div class="tools">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Buscar una entrega…" aria-label="Buscar una entrega">
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="about">
+    <div>
+      <h4>¿Qué es «Saber en un clic»?</h4>
+      <p>Una colección de aplicaciones interactivas para aprender explorando: una foto, una tabla o un mapa donde cada elemento esconde una historia. Funcionan en computadora, tableta y celular, sin instalar nada.</p>
+    </div>
+    <div>
+      <h4>Cómo se usan</h4>
+      <p>Elige una entrega y pulsa sobre lo que te dé curiosidad. Cada aplicación incluye fichas con datos, una historia de fondo y estadísticas para descubrir patrones.</p>
+    </div>
+  </section>
+
+  <footer>© 2026 Arturo Ortega Morán. Serie «Saber en un clic». Todos los derechos reservados.</footer>
+</div>
+
+<script>
+/* ── Catálogo de la serie ──────────────────────────────────────
+   Para agregar una entrega nueva, añade un objeto al principio de la lista.
+   ───────────────────────────────────────────────────────────── */
+const ENTREGAS = [
+  {
+    url: "mentes-brillantes/",
+    titulo: "Mentes brillantes",
+    subtitulo: "El Congreso Solvay de 1927",
+    tema: "Física",
+    fecha: "2026-11",
+    texto: "Pulsa el nombre de cualquiera de los 29 científicos de la foto más famosa de la ciencia: Einstein, Curie, Bohr, Planck… Su vida, su obra y las estadísticas del grupo.",
+    imagen: "mentes-brillantes/solvay-1927-limpia.jpg",
+    alt: "Foto de grupo del Congreso Solvay de 1927"
+  },
+  {
+    url: "tabla-periodica/",
+    titulo: "Historias de la Tabla Periódica",
+    subtitulo: "118 elementos · 26 siglos de descubrimientos",
+    tema: "Química",
+    fecha: "2026-07",
+    texto: "Quién descubrió cada elemento, dónde y cuándo, y la historia detrás de cada nombre. Con estadísticas por país, época, origen y abundancia.",
+    dibujo: "tabla"
+  }
+];
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fmtFecha = f => { const [a,m] = f.split("-"); return MESES[+m-1] + " " + a; };
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+/* Miniatura dibujada de la tabla periódica */
+function dibujoTabla(){
+  const W=18*22+8, cells=[];
+  const pos=[[1,1],[1,18]];
+  for(const r of [2,3]){ for(const c of [1,2,13,14,15,16,17,18]) pos.push([r,c]); }
+  for(const r of [4,5,6,7]){ for(let c=1;c<=18;c++) pos.push([r,c]); }
+  const color=(r,c)=> c===18?"#C29CEC": c<=1&&r>1?"#FF8A70": c===2?"#FFC069": c>=3&&c<=12?"#7FB2E5": c===17?"#E0D26E": (c>=13&&r+12>=c)?"#A9BFCF":"#8EDB8E";
+  for(const [r,c] of pos){
+    let col = (r===1&&c===1)?"#8EDB8E":color(r,c);
+    if((r===6||r===7)&&c===3) col="#F2A6C5";
+    cells.push(`<rect x="${4+(c-1)*22}" y="${4+(r-1)*22}" width="19" height="19" rx="3" fill="${col}" opacity=".9"/>`);
+  }
+  for(let i=0;i<15;i++){
+    cells.push(`<rect x="${4+(i+2)*22}" y="${4+7.5*22}" width="19" height="19" rx="3" fill="#F2A6C5" opacity=".9"/>`);
+    cells.push(`<rect x="${4+(i+2)*22}" y="${4+8.5*22}" width="19" height="19" rx="3" fill="#D48CB0" opacity=".9"/>`);
+  }
+  const H=4+9.5*22+4;
+  return `<svg viewBox="-30 -24 ${W+60} ${H+48}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dibujo de la tabla periódica" style="background:#101725">${cells.join("")}</svg>`;
+}
+
+const temas = ["Todas", ...new Set(ENTREGAS.map(e=>e.tema))];
+let tema = "Todas";
+
+function pinta(){
+  const q = norm(document.getElementById("q").value.trim());
+  const lista = ENTREGAS.filter(e =>
+    (tema==="Todas" || e.tema===tema) &&
+    (!q || norm([e.titulo,e.subtitulo,e.tema,e.texto].join(" ")).includes(q)));
+  const nueva = ENTREGAS.reduce((a,b)=> a.fecha>=b.fecha ? a : b);
+  document.getElementById("grid").innerHTML = lista.length ? lista.map(e => `
+    <a class="card" href="${e.url}">
+      <div class="thumb">
+        ${e.imagen ? `<img src="${e.imagen}" alt="${e.alt||""}" loading="lazy">` : dibujoTabla()}
+        ${e===nueva ? `<span class="new">Lo más nuevo</span>` : ""}
+      </div>
+      <div class="body">
+        <div class="meta"><span class="tema">${e.tema}</span><span>${fmtFecha(e.fecha)}</span></div>
+        <h2>${e.titulo}</h2>
+        <h3>${e.subtitulo}</h3>
+        <p>${e.texto}</p>
+        <span class="open">Abrir la aplicación →</span>
+      </div>
+    </a>`).join("") : `<p class="empty">No hay entregas que coincidan con tu búsqueda.</p>`;
+}
+
+document.getElementById("total").textContent = ENTREGAS.length;
+document.getElementById("chips").innerHTML = temas.map(t=>`<button data-t="${t}" class="${t===tema?"on":""}">${t}</button>`).join("");
+document.getElementById("chips").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if(!b) return;
+  tema = b.dataset.t;
+  document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on", x===b));
+  pinta();
+});
+document.getElementById("q").addEventListener("input", pinta);
+pinta();
+</script>
+</body>
+</html>
