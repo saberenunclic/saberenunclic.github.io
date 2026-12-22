@@ -9,5 +9,6 @@ Sitio: https://saberenunclic.github.io
 | Mentes brillantes — El Congreso Solvay de 1927 | Física | `mentes-brillantes/` |
 | Historias de la Tabla Periódica | Química | `tabla-periodica/` |
 | Nuevo León — Municipio por municipio | Geografía e historia | `nuevo-leon/` |
+| México — Estado por estado | Geografía e historia | `mexico/` |
 
 © 2026 Arturo Ortega Morán. Todos los derechos reservados. No se concede ninguna licencia de uso, copia, modificación ni distribución de este contenido.
