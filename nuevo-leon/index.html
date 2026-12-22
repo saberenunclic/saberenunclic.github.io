@@ -72,6 +72,9 @@ svg.map path.sel{stroke:var(--accent);stroke-width:3}
 .mini{width:150px;height:150px;flex:none;background:var(--card);border:1px solid var(--line)}
 .mini path{fill:#d9d2bf;stroke:#fbf9f3;stroke-width:.8}
 .mini path.me{fill:var(--accent);stroke:var(--ink);stroke-width:1.2}
+.estado .mini path.me{stroke:#fbf9f3;stroke-width:1.6}
+.estado .story p{line-height:1.6}
+.estado .kpis{margin-top:8px}
 .p-title .field{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .p-title h2{font-family:Fraunces,serif;font-size:clamp(1.8rem,4.5vw,2.6rem);margin:.08em 0 .1em;line-height:1.05}
 .p-title .sub{color:var(--muted)}
@@ -172,6 +175,7 @@ footer .copy{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);co
 
   <nav class="tabs" aria-label="Secciones">
     <button data-go="mapa">El mapa</button>
+    <button data-go="estado">Nuevo León</button>
     <button data-go="estadisticas">Estadísticas</button>
     <button data-go="acerca">Sobre los datos</button>
   </nav>
@@ -205,6 +209,11 @@ footer .copy{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);co
     <div id="profile"></div>
   </section>
 
+  <!-- ESTADO -->
+  <section class="view" id="v-estado">
+    <div id="estado"></div>
+  </section>
+
   <!-- ESTADÍSTICAS -->
   <section class="view" id="v-estadisticas">
     <div class="stat-panel">
@@ -229,6 +238,8 @@ footer .copy{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);co
       <p>Censo de Población y Vivienda 2020 del INEGI (Principales resultados por localidad, ITER). Es el conteo oficial más reciente de toda la población, con el número de hombres y mujeres de cada municipio.</p>
       <h3>Esperanza de vida</h3>
       <p>En México no existe una cifra oficial de esperanza de vida para cada municipio. El Consejo Nacional de Población (CONAPO) la calcula para cada estado. Por eso las fichas muestran la de Nuevo León, para hombres y mujeres, según las proyecciones de CONAPO para 2026. Es la misma para los 51 municipios.</p>
+      <h3>Ficha del estado</h3>
+      <p>Superficie: INEGI. Origen del nombre e historia: capitulaciones de Luis de Carvajal (Archivo General de Indias), decreto del Congreso Constituyente del 7 de mayo de 1824 y estudios sobre el origen romano de la ciudad de León (<i>Legio VII Gemina</i>).</p>
       <h3>Origen del nombre, fundación y fundador</h3>
       <p>Wikipedia en español, que en este tema se basa sobre todo en la <i>Enciclopedia de los Municipios de México</i> del INAFED, y crónicas locales. Las fechas antiguas varían según la fuente. Muchos municipios nacieron como haciendas, misiones o villas mucho antes de convertirse en municipios; la ficha distingue la <b>fundación del poblado</b> de la fecha en que se <b>erigió como municipio</b>. Cuando la fecha o el fundador no se conocen con certeza, se indica.</p>
     </article>
@@ -400,6 +411,74 @@ function renderStat(){
 }
 document.getElementById("statSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; statSel = b.dataset.s; renderStat(); });
 
+
+/* ── Ficha del estado ── */
+const ESTADO = { superficie: 64156 };
+function renderEstado(){
+  const tot = MUN.reduce((a, m) => a + m.pob, 0), H = MUN.reduce((a, m) => a + m.hom, 0), M = tot - H;
+  const ph = H / tot * 100, pm = 100 - ph;
+  const metro = ["039","006","026","021","031","046","018","048","019"];
+  const pmet = MUN.filter(m => metro.includes(m.id)).reduce((a, m) => a + m.pob, 0) / tot * 100;
+  const s = [...MUN].sort((a, b) => b.pob - a.pob);
+  const viejo = MUN.filter(m => m.fundAnio).sort((a, b) => a.fundAnio - b.fundAnio)[0];
+  const mapa = `<svg class="mini" viewBox="-20 -20 ${MAPA.w + 40} ${MAPA.h + 40}" aria-hidden="true">${MAPA.mun.map(p => `<path class="me" d="${p.d}"/>`).join("")}</svg>`;
+  document.getElementById("estado").innerHTML = `
+  <div class="profile estado">
+    <div class="p-head">
+      ${mapa}
+      <div class="p-title">
+        <div class="field">Estado Libre y Soberano</div>
+        <h2>Nuevo León</h2>
+        <div class="sub">Capital: Monterrey · 51 municipios · Gentilicio: neoleonés, neoleonesa</div>
+      </div>
+    </div>
+    <div class="p-body">
+      <dl class="facts">
+        <dt>Número de habitantes (2020)</dt>
+        <dd><span class="big">${fmt(tot)}</span><small>Séptimo estado más poblado de México</small></dd>
+        <dt>Hombres y mujeres</dt>
+        <dd>
+          <div class="sexbar"><span class="h" style="width:${ph}%"></span><span class="m" style="width:${pm}%"></span></div>
+          <div class="sexlab"><span class="h"><b>${fmt(H)}</b> hombres<br>${ph.toFixed(1)} %</span><span class="m"><b>${fmt(M)}</b> mujeres<br>${pm.toFixed(1)} %</span></div>
+          <small>${(H / M * 100).toFixed(1)} hombres por cada 100 mujeres</small>
+        </dd>
+        <dt>Esperanza de vida al nacer</dt>
+        <dd><div class="ev"><div><b>${EV.h.toFixed(1)}</b><span>años, hombres</span></div><div><b>${EV.m.toFixed(1)}</b><span>años, mujeres</span></div></div>
+          <small>Proyección de CONAPO para ${EV.anio}.</small></dd>
+        <dt>Superficie</dt>
+        <dd>${fmt(ESTADO.superficie)} km²<small>${fmt(Math.round(tot / ESTADO.superficie))} habitantes por km² en promedio</small></dd>
+      </dl>
+      <div class="story">
+        <div class="blk"><h3>Origen del nombre</h3>
+          <p>El nombre viene del <b>Nuevo Reino de León</b>, la provincia que el rey Felipe II autorizó en 1579. Se llamó así en honor al antiguo <b>Reino de León</b>, en España.</p>
+          <p>Y el León español <b>no tiene nada que ver con el felino</b>: es una deformación de la palabra latina <i>legio</i>, «legión». La ciudad de León nació como el campamento permanente de una legión romana, la <i>Legio VII Gemina</i>, que se asentó ahí en el año 74 d. C. Con los siglos, <i>Legionem</i> se fue gastando en la boca de la gente hasta quedar en «León».</p>
+          <p>Como la palabra sonaba igual que el nombre del animal, en la Edad Media el reino adoptó un león en su escudo. Es lo que en heráldica se llama un «escudo parlante»: un dibujo que juega con el sonido del nombre. De ahí la confusión que llega hasta hoy.</p>
+        </div>
+        <div class="blk"><h3>Fundación</h3>
+          <dl class="facts fund">
+            <dt>Nuevo Reino de León</dt>
+            <dd><span class="big">1579</span><small>El 31 de mayo de 1579 Felipe II firmó con Luis de Carvajal y de la Cueva las capitulaciones para descubrir, pacificar y poblar un nuevo reino en el norte de la Nueva España. Su primera población fue la Ciudad de León, hoy Cerralvo (1582); Monterrey se fundó en 1596.</small></dd>
+            <dt>Fundador</dt>
+            <dd>Luis de Carvajal y de la Cueva</dd>
+            <dt>Erigido como estado</dt>
+            <dd>7 de mayo de 1824<small>Por decreto del Congreso Constituyente, Nuevo León se convirtió en estado libre y soberano de la federación mexicana.</small></dd>
+          </dl>
+        </div>
+        <div class="blk"><h3>En cifras</h3>
+          <div class="kpis">
+            <div class="kpi"><b>${pmet.toFixed(0)} %</b><span>vive en los 9 municipios centrales del área metropolitana de Monterrey</span></div>
+            <div class="kpi"><b>${(s[0].pob / tot * 100).toFixed(0)} %</b><span>vive en el municipio de Monterrey</span></div>
+            <div class="kpi"><b>${viejo.fundAnio}</b><span>${viejo.nombre}, la población más antigua</span></div>
+            <div class="kpi"><b>${fmt(s[s.length - 1].pob)}</b><span>${s[s.length - 1].nombre}, el municipio menos poblado</span></div>
+          </div>
+        </div>
+        <a class="more" href="https://es.wikipedia.org/wiki/Nuevo_Le%C3%B3n" target="_blank" rel="noopener">Saber más ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="pager"><button data-go="mapa">← Ver los municipios en el mapa</button><button data-go="estadisticas">Estadísticas por municipio →</button></div>`;
+}
+
 /* ── Navegación por #hash ── */
 function show(v){
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
@@ -409,6 +488,7 @@ function route(){
   const h = (location.hash || "").slice(1);
   if (h.startsWith("municipio-") && byId[h.slice(10)]) { renderProfile(byId[h.slice(10)]); show("ficha"); }
   else if (h === "estadisticas") { renderStat(); show("estadisticas"); }
+  else if (h === "estado") { renderEstado(); show("estado"); }
   else if (h === "acerca") show("acerca");
   else { show("mapa"); svg.querySelectorAll("path").forEach(el => el.classList.remove("sel")); }
   window.scrollTo({ top: 0, behavior: "instant" });
