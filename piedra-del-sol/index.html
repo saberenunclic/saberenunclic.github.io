@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber en un clic · La Piedra del Sol</title>
+<meta name="description" content="La llamada «Calendario Azteca», punto por punto: qué representa cada elemento, de cuándo es, para qué se hizo y dónde ha estado en 500 años. Serie «Saber en un clic», por Arturo Ortega Morán.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2ece1; --paper2:#e5dccb; --card:#fbf8f2; --ink:#221d18; --muted:#6a6157; --line:#d2c6b0;
+  --accent:#a8322a; --accent2:#2e7d77; --gold:#c9952f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;line-height:1.55;
+  background-image:radial-gradient(circle at 85% 0%,rgba(255,255,255,.55),transparent 55%);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 18px 48px}
+
+header.series{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:3px double var(--ink);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column}
+.kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.byline{font-size:.85rem;font-weight:500;margin:4px 0 6px;letter-spacing:.02em}
+.brand h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(2rem,5vw,3.1rem);line-height:1;margin:.1em 0 0;letter-spacing:-.01em}
+.brand h1 small{display:block;font-weight:400;font-style:italic;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:.4em}
+.badge-series{color:inherit;text-decoration:none;font-family:Fraunces,serif;border:2px solid var(--ink);padding:6px 12px;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap}
+.badge-series:hover{background:var(--ink);color:var(--paper)}
+
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+nav.tabs button{background:transparent;border:1.5px solid var(--ink);padding:8px 16px;border-radius:999px;font-weight:500;font-size:.92rem}
+nav.tabs button.on{background:var(--ink);color:var(--paper)}
+nav.tabs button:hover:not(.on){background:var(--paper2)}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── La piedra ── */
+.stone-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.stone-card{background:#2a241e;border:1px solid #1a1612;padding:clamp(10px,2vw,22px);position:relative;
+  background-image:radial-gradient(circle at 50% 40%,#3a3229,#1d1915 75%)}
+.stone-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#e9dfcf}
+.stone-tools p{margin:0;font-size:.9rem;opacity:.9}
+.seg{display:inline-flex;border:1.5px solid currentColor;flex-wrap:wrap}
+.seg button{background:transparent;border:none;padding:6px 12px;font-size:.85rem;font-weight:500}
+.seg button+button{border-left:1.5px solid currentColor}
+.seg button.on{background:#e9dfcf;color:#221d18}
+svg.stone{display:block;width:100%;height:auto;max-height:84vh;margin:0 auto}
+.hs{cursor:pointer}
+.hs .hit{fill:transparent;stroke:none}
+.hs:hover .hit,.hs:focus .hit{fill:rgba(255,236,190,.22)}
+.hs.sel .hit{fill:rgba(255,226,150,.34);stroke:#ffd77a;stroke-width:4}
+.hs:focus{outline:none}
+.stone-note{color:#cbbfa9;font-size:.78rem;margin:8px 0 0;text-align:center}
+
+/* colores de la piedra */
+svg.stone{--base:#c7b89c;--base2:#b2a284;--cut:#5e5242;--hi:#ddd0b6;
+  --c-face:var(--base);--c-ollin:var(--base2);--c-sol:var(--base);--c-day:var(--base2);--c-glyph:var(--base);--c-quin:var(--base);
+  --c-ray:var(--base);--c-ser:var(--base2);--c-flame:var(--base);--c-sky:var(--base2);--c-dot:var(--hi)}
+svg.stone.pintada{--c-face:#e3b23c;--c-ollin:#b83a2e;--c-sol:#2f8d86;--c-day:#b83a2e;--c-glyph:#e8c25a;--c-quin:#2f8d86;
+  --c-ray:#e3b23c;--c-ser:#b83a2e;--c-flame:#e8a33a;--c-sky:#2b5d8f;--c-dot:#f3e6c4}
+svg.stone .cut{stroke:var(--cut);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg.stone .thin{stroke:var(--cut);stroke-width:1.3;fill:none}
+
+/* panel de información */
+.info{background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px -22px rgba(34,29,24,.6);position:sticky;top:12px}
+.info .ih{padding:16px 20px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--paper2),var(--card))}
+.info .ring{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.info h2{font-family:Fraunces,serif;font-size:1.6rem;line-height:1.1;margin:.15em 0 .1em}
+.info .nah{color:var(--muted);font-style:italic}
+.info .ib{padding:14px 20px 18px;max-height:62vh;overflow:auto}
+.info .ib p{margin:0 0 12px}
+.info .ib ul{margin:0 0 12px;padding-left:20px}
+.daylist{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:.85rem;margin:6px 0 12px;padding:0;list-style:none}
+.daylist li{padding:2px 6px;border-radius:3px}
+.daylist li b{font-weight:600}
+.daylist li.me{background:var(--accent);color:#fff}
+.inav{display:flex;justify-content:space-between;gap:8px;padding:10px 20px 14px;border-top:1px solid var(--line)}
+.inav button{background:transparent;border:1.5px solid var(--ink);padding:6px 12px;font-size:.85rem}
+.inav button:hover{background:var(--ink);color:var(--paper)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.chipset button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.8rem}
+.chipset button:hover,.chipset button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ── Historia ── */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:26px}
+.q{background:var(--card);border:1px solid var(--line);padding:18px 20px}
+.q h3{font-family:Fraunces,serif;font-weight:600;font-size:1.15rem;margin:0 0 6px}
+.q .ans{font-family:Fraunces,serif;font-weight:800;font-size:1.5rem;color:var(--accent);line-height:1.15;margin-bottom:6px}
+.q p{margin:0;font-size:.93rem}
+h2.sec{font-family:Fraunces,serif;font-size:1.6rem;margin:6px 0 4px}
+p.secsub{color:var(--muted);margin:0 0 14px}
+.trip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 6px 44px}
+.tl button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);padding:12px 16px;transition:border-color .15s,box-shadow .15s}
+.tl button:hover{border-color:var(--ink)}
+.tl li.on button{border-color:var(--accent);box-shadow:0 10px 24px -18px rgba(168,50,42,.9)}
+.tl .dot{position:absolute;left:6px;top:14px;width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--muted)}
+.tl li.on .dot{background:var(--accent);border-color:var(--accent)}
+.tl .era{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent2);font-weight:600}
+.tl .yr{font-family:Fraunces,serif;font-weight:800;font-size:1.25rem;line-height:1.15}
+.tl .wh{font-weight:600}
+.tl .tx{display:none;margin-top:6px;font-size:.92rem}
+.tl li.on .tx{display:block}
+.mapcard{background:var(--card);border:1px solid var(--line);padding:14px;position:sticky;top:12px}
+.mapcard h3{font-family:Fraunces,serif;font-weight:600;margin:0 0 2px;font-size:1.1rem}
+.mapcard p{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+svg.plano{display:block;width:100%;height:auto}
+svg.plano .lab{font-family:"Work Sans",sans-serif;font-size:13px;fill:var(--ink)}
+svg.plano .lab.s{font-size:11px;fill:var(--muted)}
+svg.plano .pin{opacity:.25;transition:opacity .2s}
+svg.plano .pin.on{opacity:1}
+svg.plano .pin.on circle.p{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{r:11}50%{r:15}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 0}
+.fact{background:var(--card);border:1px solid var(--line);padding:12px 14px}
+.fact b{display:block;font-family:Fraunces,serif;font-size:1.5rem;line-height:1.1}
+.fact span{font-size:.8rem;color:var(--muted)}
+
+.article{background:var(--card);border:1px solid var(--line);padding:24px clamp(18px,4vw,44px);max-width:820px}
+.article h2{font-family:Fraunces,serif;font-size:1.7rem;margin:.2em 0 .4em}
+.article h3{font-family:Fraunces,serif;font-weight:600;font-size:1.15rem;margin:1.2em 0 .3em}
+.article p{margin:0 0 .9em}
+
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+footer .copy{margin-top:8px}
+.rotate-hint{display:none}
+
+@media (max-width:900px){
+  .stone-layout,.trip{grid-template-columns:1fr}
+  .info,.mapcard{position:static}
+  .info .ib{max-height:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .wrap{padding-top:8px}
+  header.series{margin-bottom:10px;padding-bottom:6px}
+  .brand h1{font-size:1.6rem} .brand h1 small{display:inline;margin-left:.5em}
+  .byline{margin:2px 0}
+  nav.tabs{margin-bottom:8px} nav.tabs button{padding:4px 12px;font-size:.85rem}
+  .stone-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  svg.stone{max-height:78vh}
+  .info{position:sticky} .info .ib{max-height:48vh}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <div class="brand">
+      <span class="kicker">Serie · Saber en un clic</span>
+      <span class="byline">Por Arturo Ortega Morán</span>
+      <h1>La Piedra del Sol<small>El llamado «Calendario Azteca», punto por punto</small></h1>
+    </div>
+    <a class="badge-series" href="../" title="Ver todas las entregas de la serie">Saber en un clic</a>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button data-go="piedra">La piedra</button>
+    <button data-go="historia">Su historia</button>
+    <button data-go="acerca">Sobre los datos</button>
+  </nav>
+
+  <!-- LA PIEDRA -->
+  <section class="view" id="v-piedra">
+    <div class="stone-layout">
+      <div class="stone-card">
+        <div class="stone-tools">
+          <p>Pulsa cualquier parte de la piedra.</p>
+          <div class="seg" id="modo">
+            <button data-m="piedra" class="on">Como es hoy</button>
+            <button data-m="pintada">Con sus colores</button>
+          </div>
+        </div>
+        <svg class="stone" id="stone" viewBox="0 0 1000 1000" role="img" aria-label="Ilustración de la Piedra del Sol con sus partes señaladas"></svg>
+        <p class="stone-note" id="stoneNote">Ilustración esquemática de la piedra; las formas están simplificadas.</p>
+      </div>
+      <aside class="info" id="info" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- HISTORIA -->
+  <section class="view" id="v-historia">
+    <div class="qgrid" id="preguntas"></div>
+    <h2 class="sec">Cinco siglos de viaje</h2>
+    <p class="secsub">Pulsa cada etapa para ver dónde estaba la piedra.</p>
+    <div class="trip">
+      <ol class="tl" id="tl"></ol>
+      <div class="mapcard">
+        <h3 id="mapTitle">Dónde estaba</h3>
+        <p id="mapSub"></p>
+        <svg class="plano" id="plano" viewBox="0 0 560 470" role="img" aria-label="Plano esquemático del centro de la Ciudad de México"></svg>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <!-- ACERCA -->
+  <section class="view" id="v-acerca">
+    <article class="article">
+      <span class="kicker">Sobre los datos</span>
+      <h2>De dónde viene cada dato</h2>
+      <h3>La ilustración</h3>
+      <p>Es un dibujo esquemático hecho para esta aplicación: respeta la disposición de los anillos y de las figuras principales de la piedra, pero simplifica sus formas para que cada parte se pueda señalar con claridad. Los colores de la vista «Con sus colores» son una aproximación basada en los restos de pigmento rojo, ocre, azul y verde que se han identificado en la piedra; no son una reconstrucción exacta. La posición de los cuatro glifos pequeños del centro también está simplificada.</p>
+      <h3>Historia y significado</h3>
+      <p>Museo Nacional de Antropología (INAH); Eduardo Matos Moctezuma y Felipe Solís, <i>El Calendario Azteca y otros monumentos solares</i> (2004); Leonardo López Luján, «El adiós y triste queja del gran Calendario Azteca»; las crónicas de Diego Durán y Juan de Torquemada; Antonio de León y Gama, <i>Descripción histórica y cronológica de las dos piedras</i> (1792), y los artículos de Wikipedia sobre la Piedra del Sol.</p>
+      <h3>Lo que todavía se discute</h3>
+      <p>Los especialistas no se han puesto de acuerdo en varios puntos: quién es el rostro del centro, cuál fue la función exacta de la piedra, dónde y en qué posición estuvo en Tenochtitlan, y si su fecha de talla es la del reinado de Moctezuma II o una anterior. La aplicación presenta las interpretaciones principales y dice cuándo hay duda.</p>
+    </article>
+  </section>
+
+  <footer>Serie «Saber en un clic» · La Piedra del Sol · Por Arturo Ortega Morán. Fuentes: Museo Nacional de Antropología (INAH), Matos Moctezuma y Solís, López Luján, Durán, León y Gama, Wikipedia.<br>Otras entregas de la serie: <a href="../mentes-brillantes/">Mentes brillantes</a> · <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../nuevo-leon/">Nuevo León</a> · <a href="../mexico/">México, estado por estado</a> · <a href="../">Ver todas</a>
+    <div class="copy">© 2026 Arturo Ortega Morán. Serie «Saber en un clic». Todos los derechos reservados.</div>
+  </footer>
+</div>
+
+<script>
+/* ═════════ Contenido de cada punto ═════════ */
+const DIAS = [
+  ["Cipactli","lagarto"],["Ehécatl","viento"],["Calli","casa"],["Cuetzpalin","lagartija"],["Cóatl","serpiente"],
+  ["Miquiztli","muerte"],["Mázatl","venado"],["Tochtli","conejo"],["Atl","agua"],["Itzcuintli","perro"],
+  ["Ozomatli","mono"],["Malinalli","hierba torcida"],["Ácatl","caña"],["Océlotl","jaguar"],["Cuauhtli","águila"],
+  ["Cozcacuauhtli","zopilote"],["Ollin","movimiento"],["Técpatl","pedernal"],["Quiáhuitl","lluvia"],["Xóchitl","flor"]
+];
+const P = {
+  rostro: { ring: "Centro", t: "El rostro del centro", n: "¿Tonatiuh, Tlaltecuhtli…?",
+    h: `<p>Es la figura más famosa de la piedra y también la más discutida. La interpretación tradicional dice que es <b>Tonatiuh</b>, el dios Sol, el Sol de la era actual.</p>
+        <p>Otros especialistas proponen que es <b>Tlaltecuhtli</b>, el señor de la tierra que devora a los muertos; <b>Yohualtecuhtli</b>, el «señor de la noche», o <b>Xiuhtecuhtli</b>, el dios del fuego.</p>
+        <p>Lleva orejeras, un collar y una diadema. Su lengua tiene forma de <b>cuchillo de pedernal</b> (<i>técpatl</i>), el que se usaba en los sacrificios: una forma de decir que el Sol tenía hambre y había que alimentarlo.</p>` },
+  garras: { ring: "Centro", t: "Las garras con corazones", n: "A los lados del rostro",
+    h: `<p>A cada lado del rostro hay una mano con garras de felino o de águila que aprieta un <b>corazón humano</b>.</p>
+        <p>Para los mexicas, el Sol necesitaba la sangre y los corazones de los sacrificados para seguir moviéndose por el cielo. Las garras muestran al astro alimentándose.</p>` },
+  ollin: { ring: "Centro", t: "Nahui Ollin, «4 Movimiento»", n: "La gran figura en forma de X",
+    h: `<p>El rostro y los cuatro recuadros que lo rodean forman juntos el glifo <b>Nahui Ollin</b>, «4 Movimiento», el nombre del <b>Quinto Sol</b>: la era en que vivían los mexicas y que, según su pensamiento, es la nuestra.</p>
+        <p>Según el mito, cada era anterior terminó con una catástrofe. La quinta también terminará, en un día 4 Movimiento, con terremotos.</p>
+        <p>Los cuatro brazos de la X son los cuatro soles anteriores; juntos, la piedra cuenta toda la historia del mundo hasta el presente.</p>` },
+  sol1: { ring: "Los cuatro soles anteriores", t: "Primer Sol: 4 Jaguar", n: "Nahui Océlotl · arriba a la derecha",
+    h: `<p>Fue la primera era del mundo. Según el mito duró <b>676 años</b> y terminó cuando los jaguares devoraron a los gigantes que la habitaban.</p>
+        <p>Los mitos de los soles empiezan aquí y siguen en sentido contrario a las manecillas del reloj: después viene 4 Viento, arriba a la izquierda.</p>
+        <p>Las duraciones de las eras son múltiplos de 52 años, el «siglo» mexica.</p>` },
+  sol2: { ring: "Los cuatro soles anteriores", t: "Segundo Sol: 4 Viento", n: "Nahui Ehécatl · arriba a la izquierda",
+    h: `<p>La segunda era duró <b>364 años</b> y terminó con huracanes. Los hombres que sobrevivieron se convirtieron en <b>monos</b>.</p>
+        <p>El signo del viento se representa con la máscara de Ehécatl, que tiene un pico como de pato por el que sopla el aire.</p>` },
+  sol3: { ring: "Los cuatro soles anteriores", t: "Tercer Sol: 4 Lluvia", n: "Nahui Quiáhuitl · abajo a la izquierda",
+    h: `<p>La tercera era duró <b>312 años</b> y terminó con una <b>lluvia de fuego</b>. Los hombres se convirtieron en <b>guajolotes</b>.</p>
+        <p>El signo de la lluvia lleva los rasgos de Tláloc, el dios de la lluvia: anteojeras redondas y colmillos.</p>` },
+  sol4: { ring: "Los cuatro soles anteriores", t: "Cuarto Sol: 4 Agua", n: "Nahui Atl · abajo a la derecha",
+    h: `<p>La cuarta era duró <b>676 años</b> y terminó con un <b>diluvio</b>. Los hombres se convirtieron en <b>peces</b>.</p>
+        <p>Después de esta destrucción, los dioses se reunieron en Teotihuacan para crear un nuevo Sol, el quinto: el del centro de la piedra.</p>` },
+  tecpatl: { ring: "Centro", t: "1 Pedernal", n: "Ce Técpatl",
+    h: `<p>Es una de las cuatro fechas pequeñas que acompañan al glifo central. <b>1 Pedernal</b> se asocia con Huitzilopochtli, el dios protector de los mexicas: según las crónicas, en un año 1 Pedernal salieron de Aztlán para comenzar su migración.</p>` },
+  quiahuitl: { ring: "Centro", t: "1 Lluvia", n: "Ce Quiáhuitl",
+    h: `<p>Otra de las fechas pequeñas del centro. <b>1 Lluvia</b> se ha relacionado con el fuego, la guerra y los augurios. Como las otras, completa el mensaje del glifo central y su significado preciso sigue en estudio.</p>` },
+  ozomatli: { ring: "Centro", t: "7 Mono", n: "Chicome Ozomatli",
+    h: `<p><b>7 Mono</b> es otra de las fechas del centro. Se ha propuesto que alude a una deidad o a una fecha ritual importante; como las demás fechas pequeñas, no hay una lectura única aceptada por todos.</p>` },
+  xiuh: { ring: "Centro", t: "La diadema de turquesa", n: "Xiuhuitzolli",
+    h: `<p>Es una diadema de turquesa, el símbolo de los gobernantes mexicas. Muchos especialistas la leen como parte del <b>glifo del nombre de Moctezuma II</b> (Motecuhzoma Xocoyotzin).</p>
+        <p>Esta diadema es la principal razón para fechar la piedra durante su reinado, entre <b>1502 y 1520</b>.</p>` },
+  dias: { ring: "Primer anillo", t: "Los 20 signos de los días", n: "Tonalpohualli",
+    h: `<p>Este anillo tiene los <b>20 signos de los días</b> del <i>tonalpohualli</i>, la cuenta ritual de 260 días: cada signo se combinaba con un número del 1 al 13.</p>
+        <p>Se leen en sentido contrario a las manecillas del reloj, empezando arriba con Cipactli, el lagarto.</p>
+        <p>Por este anillo se le llamó «calendario», aunque la piedra no servía para contar los días: sólo los representa.</p>` },
+  quin: { ring: "Segundo anillo", t: "El anillo de turquesas", n: "Cuadretes de cinco puntos",
+    h: `<p>Una banda de pequeños recuadros, cada uno con <b>cinco puntos</b> en forma de quincunce (cuatro en las esquinas y uno al centro).</p>
+        <p>Se interpretan como piedras de turquesa o jade, es decir, como algo precioso; el quincunce representa además los cuatro rumbos del mundo y su centro.</p>` },
+  rayos: { ring: "Segundo anillo", t: "Los rayos del Sol", n: "Ocho puntas y plumas",
+    h: `<p>Ocho grandes puntas salen hacia afuera: son los <b>rayos del Sol</b> que apuntan a los cuatro rumbos y a sus puntos intermedios.</p>
+        <p>Entre ellos hay arcos que parecen <b>plumas</b> y gotas, que se han leído como sangre preciosa o como la luz que irradia el astro.</p>` },
+  serp: { ring: "Anillo exterior", t: "Las serpientes de fuego", n: "Xiuhcóatl",
+    h: `<p>Dos enormes <b>serpientes de fuego</b> rodean toda la piedra. Sus cuerpos están hechos de segmentos con llamas, y sus colas se juntan arriba, junto a la fecha 13 Caña.</p>
+        <p>La Xiuhcóatl era el arma de Huitzilopochtli y se asocia con el fuego y con el camino del Sol por el cielo: las serpientes cargan al astro en su recorrido.</p>
+        <p>Algunos autores las identifican con Quetzalcóatl y Tezcatlipoca, los dioses rivales de los mitos de creación.</p>` },
+  cabezas: { ring: "Anillo exterior", t: "Los rostros en las fauces", n: "Abajo, frente a frente",
+    h: `<p>En la parte de abajo, las dos serpientes abren las fauces y de cada una sale un <b>rostro humano</b>. Los dos rostros se miran de frente y casi se tocan con la lengua.</p>
+        <p>No hay acuerdo sobre quiénes son: se ha propuesto que son Tonatiuh y Xiuhtecuhtli, el Sol y el fuego; o Quetzalcóatl y Tezcatlipoca.</p>` },
+  acatl: { ring: "Arriba", t: "13 Caña", n: "Matlactli Omei Ácatl",
+    h: `<p>En la parte más alta, entre las colas de las serpientes, hay un recuadro con la fecha <b>13 Caña</b>: trece puntos y el signo de la caña.</p>
+        <p>Según el mito, en un año 13 Caña nació el Quinto Sol en Teotihuacan. Ese año corresponde también a <b>1479</b> de nuestro calendario, en tiempos del gobernante Axayácatl; por eso algunos autores antiguos fecharon ahí la piedra.</p>` },
+  borde: { ring: "Borde", t: "El cielo estrellado", n: "El canto de la piedra",
+    h: `<p>El borde y el canto de la piedra tienen una banda con puntos y figuras que se interpretan como <b>estrellas</b> y cuchillos de pedernal: el cielo nocturno que rodea al Sol.</p>
+        <p>La piedra mide unos <b>3.6 metros</b> de diámetro y casi un metro de grosor, y pesa cerca de <b>24.5 toneladas</b>. Está tallada en basalto de olivino, una roca volcánica que probablemente vino de la zona del volcán Xitle, al sur del valle.</p>` }
+};
+const ORDEN = ["rostro","garras","ollin","sol1","sol2","sol3","sol4","tecpatl","quiahuitl","ozomatli","xiuh","dias","quin","rayos","serp","cabezas","acatl","borde"];
+
+/* ═════════ Dibujo ═════════ */
+const C = 500, NS = "http://www.w3.org/2000/svg";
+const rad = a => a * Math.PI / 180;
+const pt = (r, a) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+const f = n => n.toFixed(1);
+const P2 = (r, a) => pt(r, a).map(f).join(",");
+function arc(r1, r2, a1, a2){ // sector anular de a1 a a2 (grados, sentido horario)
+  const L = (a2 - a1) > 180 ? 1 : 0;
+  return `M${P2(r2,a1)}A${r2},${r2} 0 ${L} 1 ${P2(r2,a2)}L${P2(r1,a2)}A${r1},${r1} 0 ${L} 0 ${P2(r1,a1)}Z`;
+}
+const ring = (r1, r2) => `M${C},${C-r2}a${r2},${r2} 0 1 0 0.01,0ZM${C},${C-r1}a${r1},${r1} 0 1 1 -0.01,0Z`;
+const rot = (a, x = C, y = C) => `rotate(${f(a)} ${f(x)} ${f(y)})`;
+let S = "";
+
+S += `<defs>
+  <filter id="grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .12  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <radialGradient id="luz" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+</defs>`;
+/* disco */
+S += `<circle cx="${C}" cy="${C}" r="494" fill="var(--c-sky)" class="cut"/>`;
+/* borde: cielo con puntos y pedernales */
+let sky = "";
+for (let i = 0; i < 72; i++){
+  const a = i * 5;
+  if (i % 3 === 0){ const [x, y] = pt(478, a); sky += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="var(--c-dot)" class="thin"/>`; }
+  else { const p1 = pt(468, a - 1.6), p2 = pt(488, a), p3 = pt(468, a + 1.6); sky += `<path d="M${p1.map(f)}L${p2.map(f)}L${p3.map(f)}Z" fill="var(--c-dot)" class="thin"/>`; }
+}
+S += sky + `<circle cx="${C}" cy="${C}" r="462" fill="var(--c-ser)" class="cut"/>`;
+
+/* serpientes: segmentos del cuerpo con llamas */
+function serpiente(dir){
+  let g = "";
+  const a0 = 14, a1 = 160, n = 17, step = (a1 - a0) / n;
+  for (let i = 0; i < n; i++){
+    const aa = dir * (a0 + i * step), ab = dir * (a0 + (i + 1) * step);
+    const lo = Math.min(aa, ab), hi = Math.max(aa, ab);
+    g += `<path d="${arc(372, 452, lo, hi)}" fill="var(--c-ser)" class="cut"/>`;
+    const mid = (lo + hi) / 2;
+    // llama exterior
+    const q1 = pt(452, mid - step * .32), q2 = pt(462, mid - step * .1), q3 = pt(456, mid + step * .05), q4 = pt(462, mid + step * .25), q5 = pt(452, mid + step * .35);
+    g += `<path d="M${q1.map(f)}L${q2.map(f)}L${q3.map(f)}L${q4.map(f)}L${q5.map(f)}Z" fill="var(--c-flame)" class="thin"/>`;
+    // ojo de segmento y barras
+    const [cx, cy] = pt(412, mid);
+    g += `<circle cx="${f(cx)}" cy="${f(cy)}" r="9" fill="var(--c-flame)" class="thin"/><circle cx="${f(cx)}" cy="${f(cy)}" r="3.5" fill="var(--cut)"/>`;
+    g += `<path d="${arc(380, 392, lo + step * .15, hi - step * .15)}" fill="var(--c-flame)" class="thin"/>`;
+    g += `<path d="${arc(432, 444, lo + step * .15, hi - step * .15)}" fill="var(--c-flame)" class="thin"/>`;
+  }
+  return g;
+}
+S += `<g id="serpientes">${serpiente(1)}${serpiente(-1)}</g>`;
+
+/* cabezas de serpiente con rostros humanos (abajo) */
+function cabeza(side){ // side 1 = derecha, -1 = izquierda (espejo)
+  const m = side === 1 ? "" : `translate(1000 0) scale(-1 1)`;
+  return `<g transform="${m}">
+    <path d="M520,968 C560,972 610,962 640,936 C664,914 676,884 668,858 L640,850 C628,872 604,890 584,896 L548,900 C536,902 526,912 522,924 Z" fill="var(--c-ser)" class="cut"/>
+    <path d="M640,850 C650,830 650,808 640,790 L612,800 C618,816 616,832 606,846 Z" fill="var(--c-ser)" class="cut"/>
+    <path d="M606,846 C596,858 580,866 566,868 L560,846 C572,842 582,836 590,826 Z" fill="var(--c-flame)" class="thin"/>
+    <circle cx="628" cy="826" r="9" fill="var(--c-flame)" class="thin"/><circle cx="628" cy="826" r="3.5" fill="var(--cut)"/>
+    <path d="M652,900 l12,-8 l2,14 z M640,920 l12,-6 l0,14 z" fill="var(--c-dot)" class="thin"/>
+    <!-- rostro humano de perfil que sale de las fauces -->
+    <path d="M566,882 C552,882 542,890 538,900 L530,906 C524,910 524,914 532,916 L530,922 C526,926 528,930 534,930 L532,938 C532,946 540,952 552,954 C570,956 586,944 588,926 C590,904 582,884 566,882 Z" fill="var(--c-face)" class="cut"/>
+    <path d="M540,898 C548,894 556,894 562,898" class="thin" stroke-width="2"/>
+    <ellipse cx="550" cy="904" rx="5" ry="3.5" fill="var(--cut)"/>
+    <path d="M534,930 C540,932 546,932 550,930" class="thin"/>
+    <circle cx="574" cy="918" r="7" fill="var(--c-sol)" class="thin"/>
+    <path d="M556,880 C566,872 584,874 592,884 L588,896 C580,888 568,886 558,890 Z" fill="var(--c-sol)" class="thin"/>
+  </g>`;
+}
+
+
+/* 13 Caña, arriba */
+let ac = `<rect x="444" y="40" width="112" height="98" rx="4" fill="var(--c-sol)" class="cut"/>`;
+for (let i = 0; i < 13; i++){
+  const x = i < 7 ? 456 + i * 14.6 : 463 + (i - 7) * 14.6, y = i < 7 ? 52 : 126;
+  ac += `<circle cx="${f(x)}" cy="${y}" r="4.6" fill="var(--c-dot)" class="thin"/>`;
+}
+ac += `<path d="M500,64 L500,116" class="cut" stroke-width="5"/><path d="M500,74 C486,70 478,80 474,90 M500,74 C514,70 522,80 526,90 M500,92 C488,90 482,98 480,108 M500,92 C512,90 518,98 520,108" class="thin" stroke-width="2.2"/>`;
+ac += `<path d="M494,64 C494,58 506,58 506,64 Z" fill="var(--c-glyph)" class="thin"/>`;
+S += `<g id="acatl">${ac}</g>`;
+/* colas de las serpientes junto al 13 Caña */
+S += `<path d="M444,70 L420,58 L428,78 L410,74 L424,92 L444,96 Z M556,70 L580,58 L572,78 L590,74 L576,92 L556,96 Z" fill="var(--c-flame)" class="cut"/>`;
+
+/* anillo interior de las serpientes (fondo de rayos) */
+S += `<circle cx="${C}" cy="${C}" r="372" fill="var(--c-ray)" class="cut"/>`;
+/* plumas entre rayos */
+let pl = "";
+for (let i = 0; i < 48; i++){
+  const a = i * 7.5 + 3.75; const [x, y] = pt(332, a);
+  pl += `<path d="M${P2(318, a - 3.2)}A14,14 0 0 1 ${P2(318, a + 3.2)}" class="thin" stroke-width="2"/>`;
+  pl += `<path d="M${P2(346, a - 2.4)}L${P2(362, a)}L${P2(346, a + 2.4)}" class="thin" stroke-width="1.6"/>`;
+}
+S += `<g id="plumas">${pl}</g>`;
+/* ocho rayos */
+let ry = "";
+for (let i = 0; i < 8; i++){
+  const a = i * 45, big = i % 2 === 0, w = big ? 8 : 6, r2 = big ? 432 : 404;
+  ry += `<path d="M${P2(306, a - w)}L${P2(r2, a)}L${P2(306, a + w)}Z" fill="var(--c-ray)" class="cut"/>`;
+  ry += `<path d="M${P2(318, a - w * .55)}L${P2(r2 - 30, a)}L${P2(318, a + w * .55)}" class="thin"/>`;
+}
+S += `<g id="rayos">${ry}</g>`;
+S += `<g id="cabezas">${cabeza(1)}${cabeza(-1)}</g>`;
+
+/* anillo de quincunces */
+S += `<path d="${ring(262, 304)}" fill="var(--c-quin)" class="cut"/>`;
+let qn = "";
+for (let i = 0; i < 40; i++){
+  const a = i * 9;
+  qn += `<path d="M${P2(262, a)}L${P2(304, a)}" class="thin"/>`;
+  const mid = a + 4.5;
+  [[273, -2.3], [273, 2.3], [293, -2.1], [293, 2.1], [283, 0]].forEach(([r, d]) => { const [x, y] = pt(r, mid + d); qn += `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="var(--c-dot)" class="thin"/>`; });
+}
+S += `<g id="quincunces">${qn}</g>`;
+
+/* anillo de los 20 días */
+S += `<path d="${ring(206, 258)}" fill="var(--c-day)" class="cut"/>`;
+function glifo(i){ // dibujado en un cuadro de -15..15, con «arriba» hacia afuera
+  const L = 'class="thin" stroke-width="2"', F = 'fill="var(--c-glyph)" class="thin" stroke-width="1.6"';
+  switch (i){
+    case 0: return `<path d="M-14,4 L14,4 L14,-6 L8,-2 L4,-8 L0,-2 L-4,-8 L-8,-2 L-14,-8 Z" ${F}/><circle cx="-8" cy="8" r="2.5" fill="var(--cut)"/>`;
+    case 1: return `<circle cx="-2" cy="0" r="10" ${F}/><path d="M7,-4 L16,-2 L16,4 L7,5 Z" ${F}/><circle cx="-4" cy="-3" r="2.4" fill="var(--cut)"/>`;
+    case 2: return `<path d="M-11,12 L-11,-2 L0,-12 L11,-2 L11,12 Z" ${F}/><rect x="-4" y="3" width="8" height="9" fill="var(--cut)"/>`;
+    case 3: return `<path d="M-14,0 C-6,-6 6,-6 14,0 C6,4 -6,4 -14,0 Z" ${F}/><path d="M-6,-3 L-10,-10 M6,-3 L10,-10 M-6,3 L-10,10 M6,3 L10,10" ${L}/>`;
+    case 4: return `<path d="M-14,8 C-8,-8 -2,8 4,-4 C8,-12 14,-6 12,0" ${L} stroke-width="5" stroke="var(--c-glyph)"/><path d="M-14,8 C-8,-8 -2,8 4,-4 C8,-12 14,-6 12,0" ${L}/>`;
+    case 5: return `<circle cx="0" cy="-1" r="11" ${F}/><circle cx="-4" cy="-3" r="3" fill="var(--cut)"/><circle cx="5" cy="-3" r="3" fill="var(--cut)"/><path d="M-5,6 L5,6 M-2,4 L-2,8 M2,4 L2,8" ${L} stroke-width="1.4"/>`;
+    case 6: return `<circle cx="0" cy="4" r="8" ${F}/><path d="M-4,-3 L-10,-12 M-7,-8 L-13,-7 M4,-3 L10,-12 M7,-8 L13,-7" ${L}/>`;
+    case 7: return `<circle cx="0" cy="5" r="8" ${F}/><path d="M-4,-2 C-7,-10 -6,-14 -3,-14 C0,-12 -1,-6 -1,-2 M4,-2 C7,-10 6,-14 3,-14 C0,-12 1,-6 1,-2" ${F}/>`;
+    case 8: return `<path d="M-13,-6 C-8,-10 -4,-2 0,-6 C4,-10 8,-2 13,-6 M-13,2 C-8,-2 -4,6 0,2 C4,-2 8,6 13,2" ${L}/><circle cx="-6" cy="10" r="2.6" fill="var(--c-glyph)"/><circle cx="6" cy="10" r="2.6" fill="var(--c-glyph)"/>`;
+    case 9: return `<circle cx="0" cy="3" r="9" ${F}/><path d="M-6,-4 L-10,-14 L-1,-7 Z M6,-4 L10,-14 L1,-7 Z" ${F}/><circle cx="-3" cy="2" r="2" fill="var(--cut)"/>`;
+    case 10: return `<circle cx="-2" cy="2" r="9" ${F}/><path d="M7,-2 C14,-6 15,-14 9,-14 C5,-14 5,-9 8,-9" ${L}/>`;
+    case 11: return `<path d="M-8,12 C-10,0 -6,-8 -10,-14 M0,12 C0,0 4,-6 0,-14 M8,12 C10,2 6,-6 10,-14" ${L} stroke-width="2.4"/>`;
+    case 12: return `<path d="M0,13 L0,-13" ${L} stroke-width="3"/><path d="M0,-6 C-8,-9 -11,-2 -12,4 M0,-6 C8,-9 11,-2 12,4" ${L}/>`;
+    case 13: return `<circle cx="0" cy="0" r="11" ${F}/><circle cx="-4" cy="-4" r="2.2" fill="var(--cut)"/><circle cx="4" cy="-3" r="2.2" fill="var(--cut)"/><circle cx="0" cy="4" r="2.2" fill="var(--cut)"/><circle cx="-5" cy="5" r="1.8" fill="var(--cut)"/><circle cx="5" cy="5" r="1.8" fill="var(--cut)"/>`;
+    case 14: return `<circle cx="-2" cy="2" r="9" ${F}/><path d="M6,-3 C14,-3 15,6 10,9 L8,4 Z" fill="var(--cut)"/><circle cx="-3" cy="0" r="2" fill="var(--cut)"/>`;
+    case 15: return `<circle cx="-2" cy="2" r="9" ${F}/><path d="M6,-1 C13,0 13,8 8,10" ${L}/><path d="M-8,-8 C-4,-14 4,-14 6,-8" ${L}/><circle cx="-3" cy="1" r="2" fill="var(--cut)"/>`;
+    case 16: return `<path d="M-12,-12 L12,12 M12,-12 L-12,12" ${L} stroke-width="6" stroke="var(--c-glyph)"/><path d="M-12,-12 L12,12 M12,-12 L-12,12" ${L}/><circle cx="0" cy="0" r="5" ${F}/>`;
+    case 17: return `<path d="M0,-14 C9,-6 9,6 0,14 C-9,6 -9,-6 0,-14 Z" ${F}/><path d="M-4,-2 L4,-2 M-4,3 L4,3" ${L} stroke-width="1.4"/>`;
+    case 18: return `<circle cx="-5" cy="-4" r="5" ${F}/><circle cx="5" cy="-4" r="5" ${F}/><path d="M-5,6 L-5,12 M0,4 L0,13 M5,6 L5,12" ${L}/>`;
+    default: return `<circle cx="0" cy="0" r="4" ${F}/>` + [0,72,144,216,288].map(a => `<ellipse cx="0" cy="-9" rx="4.5" ry="6" transform="rotate(${a})" ${F}/>`).join("");
+  }
+}
+let dd = "";
+for (let i = 0; i < 20; i++){
+  const a = -(i * 18 + 9); // en sentido contrario a las manecillas, empezando arriba
+  dd += `<path d="M${P2(206, a + 9)}L${P2(258, a + 9)}" class="thin"/>`;
+  const [x, y] = pt(232, a);
+  dd += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(1.3)">${glifo(i)}</g>`;
+}
+S += `<g id="dias">${dd}</g>`;
+
+/* centro: fondo */
+S += `<circle cx="${C}" cy="${C}" r="206" fill="var(--c-face)" class="cut" style="fill:var(--base)"/>`;
+/* brazos del Ollin */
+let ol = "";
+[45, 135, 225, 315].forEach(a => {
+  ol += `<rect x="${C - 30}" y="${C - 175}" width="60" height="120" fill="var(--c-ollin)" class="cut" transform="${rot(a)}"/>`;
+});
+/* puntas arriba y abajo del rostro */
+ol += `<path d="M470,410 L500,330 L530,410 Z M470,590 L500,672 L530,590 Z" fill="var(--c-ollin)" class="cut"/>`;
+S += `<g id="ollin">${ol}</g>`;
+/* cuatro soles en recuadros */
+function solBox(a, inner){
+  const [x, y] = pt(150, a);
+  let g = `<g transform="translate(${f(x)} ${f(y)})"><rect x="-46" y="-46" width="92" height="92" rx="5" fill="var(--c-sol)" class="cut"/>`;
+  // cuatro puntos (nahui)
+  [[-34,-34],[34,-34],[-34,34],[34,34]].forEach(([dx, dy]) => g += `<circle cx="${dx}" cy="${dy}" r="5.5" fill="var(--c-dot)" class="thin"/>`);
+  return g + inner + `</g>`;
+}
+const F2 = 'fill="var(--c-glyph)" class="thin" stroke-width="2"', L2 = 'class="thin" stroke-width="2.4"';
+S += `<g id="sol1">${solBox(45, `<circle cx="0" cy="2" r="20" ${F2}/><path d="M-14,-12 L-20,-26 L-6,-18 Z M14,-12 L20,-26 L6,-18 Z" ${F2}/><circle cx="-7" cy="-2" r="3" fill="var(--cut)"/><circle cx="7" cy="-2" r="3" fill="var(--cut)"/><path d="M-8,12 L-4,8 L0,12 L4,8 L8,12" ${L2}/><circle cx="-10" cy="16" r="2" fill="var(--cut)"/><circle cx="12" cy="14" r="2" fill="var(--cut)"/>`)}</g>`;
+S += `<g id="sol2">${solBox(-45, `<circle cx="-4" cy="0" r="19" ${F2}/><path d="M12,-8 L28,-4 L28,8 L12,10 Z" ${F2}/><circle cx="-8" cy="-5" r="4" fill="var(--cut)"/><path d="M-20,-18 C-12,-26 4,-26 10,-18" ${L2}/>`)}</g>`;
+S += `<g id="sol3">${solBox(-135, `<circle cx="-10" cy="-6" r="10" ${F2}/><circle cx="10" cy="-6" r="10" ${F2}/><circle cx="-10" cy="-6" r="3.5" fill="var(--cut)"/><circle cx="10" cy="-6" r="3.5" fill="var(--cut)"/><path d="M-12,10 C-6,6 6,6 12,10 M-8,10 L-8,22 M8,10 L8,22 M0,9 L0,24" ${L2}/>`)}</g>`;
+S += `<g id="sol4">${solBox(135, `<path d="M-24,-10 C-14,-20 -6,-2 4,-12 C12,-20 18,-12 24,-14 M-24,4 C-14,-6 -6,12 4,2 C12,-6 18,2 24,0" ${L2}/><circle cx="-12" cy="18" r="5" ${F2}/><circle cx="2" cy="20" r="5" ${F2}/><circle cx="16" cy="18" r="5" ${F2}/>`)}</g>`;
+
+/* fechas pequeñas */
+function mini(x, y, n, inner){
+  let g = `<g transform="translate(${x} ${y})"><circle r="21" fill="var(--c-sol)" class="cut"/>${inner}`;
+  if (n === 1) g += `<circle cx="0" cy="-30" r="4" fill="var(--c-dot)" class="thin"/>`;
+  else for (let i = 0; i < n; i++){ const a = 180 + (i - (n - 1) / 2) * 26; g += `<circle cx="${f(21 * Math.sin(rad(a)))}" cy="${f(-21 * Math.cos(rad(a)))}" r="3.6" fill="var(--c-dot)" class="thin"/>`; }
+  return g + `</g>`;
+}
+S += `<g id="tecpatl">${mini(428, 324, 1, `<path d="M0,-14 C9,-6 9,6 0,14 C-9,6 -9,-6 0,-14 Z" ${F2}/><path d="M-4,-2 L4,-2 M-4,3 L4,3" class="thin"/>`)}</g>`;
+S += `<g id="quiahuitl">${mini(572, 324, 1, `<circle cx="-6" cy="-4" r="6" ${F2}/><circle cx="6" cy="-4" r="6" ${F2}/><path d="M-6,6 L-6,13 M0,4 L0,14 M6,6 L6,13" class="thin" stroke-width="2"/>`)}</g>`;
+S += `<g id="ozomatli">${mini(428, 668, 7, `<circle cx="-2" cy="-2" r="9" ${F2}/><path d="M7,-2 C14,-6 15,-14 9,-14 C5,-14 5,-9 8,-9" class="thin" stroke-width="2"/>`)}</g>`;
+S += `<g id="xiuh"><g transform="translate(572 668)"><circle r="21" fill="var(--c-sol)" class="cut"/><path d="M-14,8 L-14,-2 C-10,-8 -4,-10 4,-14 L12,-10 L14,8 Z" ${F2}/><path d="M-14,8 L14,8" class="thin"/><circle cx="2" cy="-1" r="3" fill="var(--cut)"/></g></g>`;
+
+/* garras con corazones */
+function garra(side){
+  const m = side === 1 ? "" : `translate(1000 0) scale(-1 1)`;
+  return `<g transform="${m}">
+    <path d="M572,520 C592,516 612,520 624,532 C636,546 636,566 624,578 C612,588 594,588 584,578 C572,566 566,540 572,520 Z" fill="var(--c-face)" class="cut"/>
+    <path d="M590,520 C598,500 612,494 626,498 L618,510 C608,510 602,514 600,522 Z M612,526 C626,512 642,512 652,522 L640,530 C632,526 624,528 620,534 Z M620,548 C636,542 650,548 654,560 L640,562 C634,556 628,556 622,560 Z" fill="var(--c-face)" class="cut"/>
+    <path d="M626,498 l-8,-8 l14,2 Z M652,522 l-4,-11 l12,6 Z M654,560 l2,-12 l8,10 Z" fill="var(--c-dot)" class="thin"/>
+    <path d="M594,548 C586,540 590,528 600,530 C606,522 618,528 614,540 C612,550 604,556 598,560 Z" fill="var(--c-ollin)" class="cut"/>
+    <path d="M598,560 L596,572 M604,556 L608,568" class="thin" stroke-width="2"/>
+  </g>`;
+}
+S += `<g id="garras">${garra(1)}${garra(-1)}</g>`;
+
+/* rostro */
+S += `<g id="rostro">
+  <circle cx="500" cy="500" r="74" fill="var(--c-ollin)" class="cut"/>
+  <path d="M440,440 C450,424 476,418 500,418 C524,418 550,424 560,440 L552,450 L448,450 Z" fill="var(--c-face)" class="cut"/>
+  <path d="M452,436 L548,436" class="thin"/>
+  <path d="M452,452 C452,438 470,432 500,432 C530,432 548,438 548,452 L548,520 C548,546 528,566 500,566 C472,566 452,546 452,520 Z" fill="var(--c-face)" class="cut"/>
+  <path d="M466,470 C474,462 488,462 492,470 M508,470 C512,462 526,462 534,470" class="thin" stroke-width="2.4"/>
+  <ellipse cx="479" cy="478" rx="9" ry="5.5" fill="var(--cut)"/><ellipse cx="521" cy="478" rx="9" ry="5.5" fill="var(--cut)"/>
+  <path d="M500,484 L494,510 L506,510 Z" class="thin" fill="var(--c-face)"/>
+  <path d="M478,524 C488,532 512,532 522,524 L516,536 L484,536 Z" fill="var(--cut)"/>
+  <path d="M488,532 L500,532 L512,532 L506,566 L500,580 L494,566 Z" fill="var(--c-dot)" class="cut"/>
+  <path d="M496,548 L504,548 M495,558 L505,558" class="thin" stroke-width="1.4"/>
+  <circle cx="442" cy="492" r="14" fill="var(--c-sol)" class="cut"/><circle cx="558" cy="492" r="14" fill="var(--c-sol)" class="cut"/>
+  <circle cx="442" cy="492" r="5" fill="var(--c-dot)" class="thin"/><circle cx="558" cy="492" r="5" fill="var(--c-dot)" class="thin"/>
+  <path d="M436,506 L432,530 L446,524 Z M564,506 L568,530 L554,524 Z" fill="var(--c-dot)" class="thin"/>
+  <path d="M462,572 C476,580 524,580 538,572 L534,586 C520,592 480,592 466,586 Z" fill="var(--c-sol)" class="cut"/>
+</g>`;
+
+/* textura y luz */
+S += `<circle cx="${C}" cy="${C}" r="494" fill="url(#luz)" pointer-events="none"/>`;
+S += `<circle cx="${C}" cy="${C}" r="494" fill="#000" filter="url(#grano)" pointer-events="none" opacity=".9"/>`;
+
+/* ── zonas pulsables (encima de todo) ── */
+function hs(key, d, label, extra = ""){ return `<g class="hs" data-k="${key}" ${extra} tabindex="0" role="button" aria-label="${label}"><path class="hit" d="${d}"/></g>`; }
+const box = (x, y, w, h, r = 6) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}Z`;
+const circ = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 -${2 * r},0Z`;
+let H = "";
+H += hs("borde", ring(462, 494), P.borde.t);
+H += hs("serp", arc(372, 462, 14, 158) + arc(372, 462, 202, 346), P.serp.t);
+H += hs("acatl", box(400, 36, 200, 108), P.acatl.t);
+H += hs("rayos", ring(304, 372), P.rayos.t);
+H += hs("quin", ring(258, 304), P.quin.t);
+H += hs("cabezas", "M410,780 L590,780 L680,840 L680,975 L320,975 L320,840 Z", P.cabezas.t);
+for (let i = 0; i < 20; i++){ const a = -(i * 18 + 9); H += hs("dias", arc(206, 258, a - 9, a + 9), `${DIAS[i][0]}, ${DIAS[i][1]}`, `data-i="${i}"`); }
+H += hs("ollin", ring(110, 206), P.ollin.t);
+[["sol1",45],["sol2",-45],["sol3",-135],["sol4",135]].forEach(([k, a]) => { const [x, y] = pt(150, a); H += hs(k, box(x - 48, y - 48, 96, 96), P[k].t); });
+H += hs("tecpatl", circ(428, 324, 34), P.tecpatl.t);
+H += hs("quiahuitl", circ(572, 324, 34), P.quiahuitl.t);
+H += hs("ozomatli", circ(428, 668, 32), P.ozomatli.t);
+H += hs("xiuh", circ(572, 668, 28), P.xiuh.t);
+H += hs("garras", "M566,492 L668,492 L668,592 L566,592 Z M434,492 L332,492 L332,592 L434,592 Z", P.garras.t);
+H += hs("rostro", circ(500, 500, 76), P.rostro.t);
+
+const svg = document.getElementById("stone");
+svg.innerHTML = S + `<g id="zonas">${H}</g>`;
+
+/* ═════════ Panel de información ═════════ */
+let cur = "rostro", curDay = null;
+const info = document.getElementById("info");
+function mostrar(k, i){
+  cur = k; curDay = (k === "dias") ? (i ?? curDay ?? 0) : null;
+  const p = P[k], idx = ORDEN.indexOf(k);
+  let extra = "";
+  if (k === "dias"){
+    const d = DIAS[curDay];
+    extra = `<p style="font-family:Fraunces,serif;font-size:1.15rem;margin:0 0 4px">Pulsaste: <b>${d[0]}</b>, «${d[1]}» <span style="color:var(--muted);font-size:.85rem">(día ${curDay + 1} de 20)</span></p>
+      <ol class="daylist">${DIAS.map((x, j) => `<li class="${j === curDay ? "me" : ""}"><b>${j + 1}. ${x[0]}</b> · ${x[1]}</li>`).join("")}</ol>`;
+  }
+  info.innerHTML = `<div class="ih"><div class="ring">${p.ring}</div><h2>${p.t}</h2><div class="nah">${p.n}</div></div>
+    <div class="ib">${k === "dias" ? extra + p.h : p.h}
+      <div class="chipset">${ORDEN.map(o => `<button data-k="${o}" class="${o === k ? "on" : ""}">${P[o].t.replace(/^(Primer|Segundo|Tercer|Cuarto) Sol: /, "")}</button>`).join("")}</div>
+    </div>
+    <div class="inav"><button data-step="-1">← Anterior</button><button data-step="1">Siguiente →</button></div>`;
+  svg.querySelectorAll(".hs").forEach(g => g.classList.toggle("sel", g.dataset.k === k && (k !== "dias" || +g.dataset.i === curDay)));
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".hs"); if (g){ mostrar(g.dataset.k, g.dataset.i != null ? +g.dataset.i : undefined); if (matchMedia("(max-width:900px) and (orientation:portrait)").matches) info.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".hs")){ e.preventDefault(); const g = e.target.closest(".hs"); mostrar(g.dataset.k, g.dataset.i != null ? +g.dataset.i : undefined); } });
+info.addEventListener("click", e => {
+  const c = e.target.closest("[data-k]"); if (c){ mostrar(c.dataset.k); return; }
+  const s = e.target.closest("[data-step]"); if (s){ const i = ORDEN.indexOf(cur); mostrar(ORDEN[(i + +s.dataset.step + ORDEN.length) % ORDEN.length]); }
+});
+document.getElementById("modo").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#modo button").forEach(x => x.classList.toggle("on", x === b));
+  svg.classList.toggle("pintada", b.dataset.m === "pintada");
+  document.getElementById("stoneNote").textContent = b.dataset.m === "pintada"
+    ? "Aproximación a cómo pudo verse pintada: se han encontrado restos de rojo, ocre, azul y verde."
+    : "Ilustración esquemática de la piedra; las formas están simplificadas.";
+});
+mostrar("rostro");
+
+/* ═════════ Historia ═════════ */
+const PREG = [
+  { q: "¿De cuándo es?", a: "Entre 1502 y 1520", p: "Se talló probablemente durante el reinado de Moctezuma II. La diadema de turquesa del centro, que se lee como parte de su nombre, es la principal prueba. La fecha 13 Caña de arriba corresponde a 1479, y por eso algunos autores antiguos la atribuyeron al gobernante Axayácatl." },
+  { q: "¿Qué motivó su creación?", a: "Honrar al Sol", p: "Es un monumento al Sol y a la historia del mundo según los mexicas: las cuatro eras destruidas y la era actual, el Quinto Sol, que había que alimentar con sacrificios para que no se detuviera. También reforzaba el poder del gobernante, que aparece ligado al Sol." },
+  { q: "¿Es un calendario?", a: "No", p: "Lleva los 20 signos de los días, pero no servía para contar el tiempo. El nombre «Calendario Azteca» se lo puso el astrónomo Antonio de León y Gama en 1792. Muchos especialistas creen que se usaba como piedra ceremonial: un recipiente para ofrendas o una piedra de sacrificios, sobre la que se colocaba al cautivo." },
+  { q: "¿Dónde estaba?", a: "En el recinto sagrado de Tenochtitlan", p: "No se sabe el lugar exacto. Lo más probable es que estuviera acostada, en posición horizontal, dentro o cerca del recinto del Templo Mayor; un estudio reciente propone que estaba sobre una plataforma frente al palacio de Moctezuma." }
+];
+const TL = [
+  { era: "Época prehispánica", yr: "1502–1521", wh: "En el recinto sagrado de Tenochtitlan", pin: "recinto",
+    tx: "La roca se arrastró desde las canteras volcánicas del sur del valle, a unos 12 a 22 km, con cuerdas, palancas, rodillos y el trabajo de cientos de hombres. Según el cronista Torquemada, una gran piedra que Moctezuma mandó traer de Tenanitla (hoy San Ángel) se cayó en el camino, en el puente de Xoloco. Ya tallada, estuvo en el recinto ceremonial, probablemente en posición horizontal para recibir ofrendas y sacrificios." },
+  { era: "Conquista y Colonia", yr: "1521–1559", wh: "Boca arriba en la Plaza Mayor", pin: "plaza",
+    tx: "Tras la caída de Tenochtitlan en 1521, los españoles la quitaron de su lugar y la dejaron en la Plaza Mayor, al poniente del palacio virreinal y junto a la Acequia Real, con el relieve hacia arriba. Ahí estuvo unos 40 años, a la vista de todos." },
+  { era: "Colonia", yr: "1559–1790", wh: "Enterrada boca abajo", pin: "plaza",
+    tx: "El arzobispo Alonso de Montúfar ordenó enterrarla para que se perdiera la memoria de los sacrificios que se hacían en ella; según la crónica de Diego Durán, la sepultaron con el relieve hacia abajo. Quedó bajo la Plaza Mayor durante unos 230 años." },
+  { era: "Fin de la Colonia", yr: "17 de diciembre de 1790", wh: "El hallazgo", pin: "plaza",
+    tx: "Durante las obras de nivelación y empedrado de la Plaza Mayor ordenadas por el virrey Revillagigedo, los trabajadores la encontraron a poca profundidad, en el lado sur de la plaza. El arquitecto José Damián Ortiz de Castro informó del hallazgo. El sabio Antonio de León y Gama la estudió, la llamó «Calendario Azteca» y logró que no la volvieran a enterrar." },
+  { era: "Fin de la Colonia y México independiente", yr: "1791–1885", wh: "En la torre poniente de la Catedral", pin: "catedral",
+    tx: "El 2 de julio de 1791 se empotró de pie en la base de la torre poniente de la Catedral Metropolitana, mirando hacia la actual calle de 5 de Mayo. Ahí la estudió Alexander von Humboldt. Pasó casi un siglo a la intemperie; se cuenta que durante la invasión estadounidense de 1847 los soldados la usaron para tirar al blanco, aunque no hay pruebas de daños." },
+  { era: "México independiente", yr: "1885–1964", wh: "En el Museo Nacional, calle de Moneda", pin: "moneda",
+    tx: "En agosto de 1885 se llevó al Museo Nacional, en la calle de Moneda, junto al Palacio Nacional. En 1887 el presidente Porfirio Díaz inauguró ahí la Galería de Monolitos, con la Piedra del Sol como pieza central." },
+  { era: "México contemporáneo", yr: "27 de junio de 1964 – hoy", wh: "En el Museo Nacional de Antropología", pin: "mna",
+    tx: "Se trasladó al nuevo Museo Nacional de Antropología, en el Bosque de Chapultepec, donde ocupa el lugar de honor de la Sala Mexica. Se dice que la despidieron con «Las golondrinas». Hoy es uno de los símbolos de México: aparece en monedas, artesanías y recuerdos." }
+];
+const FACTS = [["3.6 m","de diámetro"],["98 cm","de grosor"],["24.5 t","de peso"],["Basalto","de olivino, roca volcánica"],["≈230 años","enterrada"],["1964","en el Museo de Antropología"]];
+
+document.getElementById("preguntas").innerHTML = PREG.map(x => `<div class="q"><h3>${x.q}</h3><div class="ans">${x.a}</div><p>${x.p}</p></div>`).join("");
+document.getElementById("facts").innerHTML = FACTS.map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join("");
+const tl = document.getElementById("tl");
+tl.innerHTML = TL.map((x, i) => `<li data-i="${i}"><span class="dot"></span><button><div class="era">${x.era}</div><div class="yr">${x.yr}</div><div class="wh">${x.wh}</div><div class="tx">${x.tx}</div></button></li>`).join("");
+
+/* plano esquemático */
+const PL = document.getElementById("plano");
+PL.innerHTML = `
+  <rect x="0" y="0" width="560" height="470" fill="#efe7d6"/>
+  <!-- calles -->
+  <g stroke="#fbf8f2" stroke-width="10">
+    <path d="M150,40 L150,440 M470,40 L470,440 M60,110 L540,110 M60,410 L540,410 M60,200 L150,200"/>
+  </g>
+  <text class="lab s" x="64" y="194">5 de Mayo</text>
+  <text class="lab s" x="478" y="100">C. de Moneda</text>
+  <!-- Templo Mayor / recinto -->
+  <rect x="290" y="40" width="160" height="64" fill="#d9c7a3" stroke="#a89670"/>
+  <text class="lab" x="300" y="66">Templo Mayor</text><text class="lab s" x="300" y="84">(zona arqueológica)</text>
+  <rect x="150" y="20" width="320" height="200" fill="none" stroke="#a8322a" stroke-dasharray="6 5" stroke-width="1.5" opacity=".6"/>
+  <text class="lab s" x="158" y="36" fill="#a8322a">Antiguo recinto sagrado (aprox.)</text>
+  <!-- Catedral -->
+  <rect x="180" y="120" width="190" height="80" fill="#cdbd9d" stroke="#8e7e60"/>
+  <rect x="180" y="190" width="34" height="34" fill="#b9a780" stroke="#8e7e60"/><rect x="336" y="190" width="34" height="34" fill="#b9a780" stroke="#8e7e60"/>
+  <text class="lab" x="226" y="164">Catedral</text>
+  <text class="lab s" x="92" y="236">torre poniente</text>
+  <!-- Palacio Nacional -->
+  <rect x="400" y="230" width="66" height="170" fill="#cdbd9d" stroke="#8e7e60"/>
+  <text class="lab" x="412" y="320" transform="rotate(-90 432 316)">Palacio Nacional</text>
+  <!-- Museo Nacional (Moneda) -->
+  <rect x="480" y="112" width="60" height="70" fill="#cdbd9d" stroke="#8e7e60"/>
+  <text class="lab s" x="482" y="200">Antiguo Museo</text><text class="lab s" x="482" y="214">Nacional</text>
+  <!-- Plaza -->
+  <rect x="170" y="240" width="210" height="160" fill="#e6dcc6" stroke="#c9bb9c"/>
+  <text class="lab" x="226" y="324">Plaza Mayor</text><text class="lab s" x="236" y="340">(hoy Zócalo)</text>
+  <!-- Chapultepec -->
+  <path d="M70,448 L22,448" stroke="#6a6157" stroke-width="2" marker-end="url(#fl)"/>
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#6a6157"/></marker></defs>
+  <rect x="10" y="380" width="146" height="44" rx="6" fill="#cfe0c4" stroke="#8aa77a"/>
+  <text class="lab s" x="44" y="398">Chapultepec</text><text class="lab s" x="44" y="414">≈ 5 km al poniente</text>
+  <!-- marcadores -->
+  <g class="pin" data-pin="recinto"><circle class="p" cx="330" cy="150" r="11" fill="#a8322a" stroke="#fff" stroke-width="3"/></g>
+  <g class="pin" data-pin="plaza"><circle class="p" cx="300" cy="380" r="11" fill="#a8322a" stroke="#fff" stroke-width="3"/></g>
+  <g class="pin" data-pin="catedral"><circle class="p" cx="197" cy="214" r="11" fill="#a8322a" stroke="#fff" stroke-width="3"/></g>
+  <g class="pin" data-pin="moneda"><circle class="p" cx="510" cy="146" r="11" fill="#a8322a" stroke="#fff" stroke-width="3"/></g>
+  <g class="pin" data-pin="mna"><circle class="p" cx="28" cy="402" r="10" fill="#a8322a" stroke="#fff" stroke-width="3"/></g>
+`;
+function etapa(i){
+  tl.querySelectorAll("li").forEach(li => li.classList.toggle("on", +li.dataset.i === i));
+  const x = TL[i];
+  PL.querySelectorAll(".pin").forEach(p => p.classList.toggle("on", p.dataset.pin === x.pin));
+  document.getElementById("mapTitle").textContent = x.wh;
+  document.getElementById("mapSub").textContent = x.yr + (x.pin === "recinto" ? " · ubicación exacta desconocida" : x.pin === "mna" ? " · Bosque de Chapultepec" : "");
+}
+tl.addEventListener("click", e => { const li = e.target.closest("li"); if (li) etapa(+li.dataset.i); });
+etapa(0);
+
+/* ═════════ Navegación ═════════ */
+function show(v){
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+}
+function route(){
+  const h = (location.hash || "").slice(1);
+  if (h === "historia" || h === "acerca") show(h);
+  else if (h.startsWith("punto-") && P[h.slice(6)]) { show("piedra"); mostrar(h.slice(6)); }
+  else show("piedra");
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) location.hash = g.dataset.go; });
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
