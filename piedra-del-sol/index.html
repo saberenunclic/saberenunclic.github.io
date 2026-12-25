@@ -177,7 +177,7 @@ footer .copy{margin-top:8px}
           <button class="ghost" id="verZonas">Mostrar los puntos</button>
         </div>
         <svg class="stone" id="stone" viewBox="0 0 1000 1000" role="img" aria-label="Fotografía de la Piedra del Sol con sus partes señaladas"></svg>
-        <p class="stone-note">Fotografía de hacia 1910, en el antiguo Museo Nacional de la calle de Moneda (dominio público). Abajo a la izquierda, el presidente Porfirio Díaz da idea de su tamaño.</p>
+        <p class="stone-note">Fotografía: INAH, Canon. Proyecto de Digitalización de las Colecciones Arqueológicas del Museo Nacional de Antropología. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:#e9c98a">CC BY-SA 4.0</a>, vía Wikimedia Commons; recortada.</p>
       </div>
       <aside class="info" id="info" aria-live="polite"></aside>
     </div>
@@ -205,7 +205,8 @@ footer .copy{margin-top:8px}
       <span class="kicker">Sobre los datos</span>
       <h2>De dónde viene cada dato</h2>
       <h3>Las fotografías</h3>
-      <p>La foto principal muestra la piedra en la Galería de Monolitos del antiguo Museo Nacional, en la calle de Moneda, hacia 1910, con el presidente Porfirio Díaz al pie. La de la línea del tiempo, del mismo lugar, muestra al presidente Venustiano Carranza en 1917 (foto Casasola). Las dos son de dominio público y se tomaron de Wikimedia Commons. Las zonas que se pueden pulsar están colocadas a mano sobre la foto; las cuatro fechas pequeñas del centro no se marcan porque en la foto apenas se distinguen.</p>
+      <p>La foto principal es de INAH y Canon (Proyecto de Digitalización de las Colecciones Arqueológicas del Museo Nacional de Antropología). Se publica en Wikimedia Commons con licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0); aquí aparece recortada y sobre un fondo oscuro. Esa licencia se aplica sólo a la fotografía. La foto de la línea del tiempo, con el presidente Venustiano Carranza al pie de la piedra en el antiguo Museo Nacional en 1917 (foto Casasola), es de dominio público.</p>
+      <p>Las zonas que se pueden pulsar están colocadas a mano sobre la foto. Las cuatro fechas pequeñas del centro no se marcan sobre la imagen; se pueden consultar con los botones del panel.</p>
       <h3>Historia y significado</h3>
       <p>Museo Nacional de Antropología (INAH); Eduardo Matos Moctezuma y Felipe Solís, <i>El Calendario Azteca y otros monumentos solares</i> (2004); Leonardo López Luján, «El adiós y triste queja del gran Calendario Azteca»; las crónicas de Diego Durán y Juan de Torquemada; Antonio de León y Gama, <i>Descripción histórica y cronológica de las dos piedras</i> (1792), y los artículos de Wikipedia sobre la Piedra del Sol.</p>
       <h3>Lo que todavía se discute</h3>
@@ -213,7 +214,7 @@ footer .copy{margin-top:8px}
     </article>
   </section>
 
-  <footer>Serie «Saber en un clic» · La Piedra del Sol · Por Arturo Ortega Morán. Fuentes: Museo Nacional de Antropología (INAH), Matos Moctezuma y Solís, López Luján, Durán, León y Gama, Wikipedia.<br>Otras entregas de la serie: <a href="../mentes-brillantes/">Mentes brillantes</a> · <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../nuevo-leon/">Nuevo León</a> · <a href="../mexico/">México, estado por estado</a> · <a href="../">Ver todas</a>
+  <footer>Serie «Saber en un clic» · La Piedra del Sol · Por Arturo Ortega Morán. Foto principal: INAH, Canon (CC BY-SA 4.0). Fuentes: Museo Nacional de Antropología (INAH), Matos Moctezuma y Solís, López Luján, Durán, León y Gama, Wikipedia.<br>Otras entregas de la serie: <a href="../mentes-brillantes/">Mentes brillantes</a> · <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../nuevo-leon/">Nuevo León</a> · <a href="../mexico/">México, estado por estado</a> · <a href="../">Ver todas</a>
     <div class="copy">© 2026 Arturo Ortega Morán. Serie «Saber en un clic». Todos los derechos reservados.</div>
   </footer>
 </div>
@@ -287,7 +288,7 @@ const P = {
 const ORDEN = ["rostro","garras","ollin","sol1","sol2","sol3","sol4","tecpatl","quiahuitl","ozomatli","xiuh","dias","quin","rayos","serp","cabezas","acatl","borde"];
 
 /* ═════════ Fotografía y zonas pulsables ═════════ */
-const C = 500, CX = 487, CY = 503;
+const C = 500, CX = 492, CY = 513;
 const rad = a => a * Math.PI / 180;
 const f = n => n.toFixed(1);
 const pt = (r, a) => [CX + r * Math.sin(rad(a)), CY - r * Math.cos(rad(a))];
@@ -299,20 +300,24 @@ function arc(r1, r2, a1, a2){
 const ring = (r1, r2) => `M${CX},${CY-r2}a${r2},${r2} 0 1 0 0.01,0ZM${CX},${CY-r1}a${r1},${r1} 0 1 1 -0.01,0Z`;
 const box = (x, y, w, h, r = 6) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}Z`;
 const circ = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 -${2 * r},0Z`;
+const OX = 484, OY = 512;
+const ringO = (r1, r2) => `M${OX},${OY-r2}a${r2},${r2} 0 1 0 0.01,0ZM${OX},${OY-r1}a${r1},${r1} 0 1 1 -0.01,0Z`;
+const ptO = (r, a) => [OX + r * Math.sin(rad(a)), OY - r * Math.cos(rad(a))].map(f).join(",");
+function arcO(r1, r2, a1, a2){ const L = (a2 - a1) > 180 ? 1 : 0; return `M${ptO(r2,a1)}A${r2},${r2} 0 ${L} 1 ${ptO(r2,a2)}L${ptO(r1,a2)}A${r1},${r1} 0 ${L} 0 ${ptO(r1,a1)}Z`; }
 function hs(key, d, label, extra = ""){ return `<g class="hs" data-k="${key}" ${extra} tabindex="0" role="button" aria-label="${label}"><path class="hit" d="${d}"/></g>`; }
 
 let H = "";
-H += hs("borde", ring(452, 482), P.borde.t);
-H += hs("serp", arc(335, 452, 9, 150) + arc(335, 452, 210, 351), P.serp.t);
-H += hs("acatl", box(448, 40, 84, 96), P.acatl.t);
-H += hs("rayos", ring(220, 335), P.rayos.t);
-H += hs("cabezas", "M335,790 L640,790 L660,880 L620,965 L360,965 L320,880 Z", P.cabezas.t);
-H += hs("quin", ring(188, 220), P.quin.t);
-for (let i = 0; i < 20; i++){ const a = -(i * 18 + 9); H += hs("dias", arc(158, 188, a - 9, a + 9), `${DIAS[i][0]}, ${DIAS[i][1]}`, `data-i="${i}"`); }
-H += hs("ollin", ring(70, 158), P.ollin.t);
-[["sol1",568,383],["sol2",413,384],["sol3",406,604],["sol4",585,608]].forEach(([k, x, y]) => H += hs(k, box(x - 38, y - 38, 76, 76), P[k].t));
-H += hs("garras", circ(370, 490, 36) + circ(648, 490, 36), P.garras.t);
-H += hs("rostro", circ(CX + 3, CY - 3, 66), P.rostro.t);
+H += hs("borde", ringO(442, 474), P.borde.t);
+H += hs("serp", arcO(370, 442, 9, 152) + arcO(370, 442, 208, 351), P.serp.t);
+H += hs("acatl", box(440, 36, 104, 80), P.acatl.t);
+H += hs("rayos", ring(300, 375), P.rayos.t);
+H += hs("cabezas", "M300,800 L690,800 L705,900 L650,995 L345,995 L285,900 Z", P.cabezas.t);
+H += hs("quin", ring(255, 300), P.quin.t);
+for (let i = 0; i < 20; i++){ const a = -(i * 18 + 9); H += hs("dias", arc(212, 255, a - 9, a + 9), `${DIAS[i][0]}, ${DIAS[i][1]}`, `data-i="${i}"`); }
+H += hs("ollin", ring(88, 212), P.ollin.t);
+[["sol1",600,402],["sol2",388,405],["sol3",385,630],["sol4",600,632]].forEach(([k, x, y]) => H += hs(k, box(x - 50, y - 47, 100, 94), P[k].t));
+H += hs("garras", circ(322, 515, 40) + circ(660, 515, 40), P.garras.t);
+H += hs("rostro", circ(490, 515, 74), P.rostro.t);
 
 const svg = document.getElementById("stone");
 svg.innerHTML = `<image href="piedra.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/><g id="zonas">${H}</g>`;
@@ -329,7 +334,7 @@ function mostrar(k, i){
     extra = `<p style="font-family:Fraunces,serif;font-size:1.15rem;margin:0 0 4px">Pulsaste: <b>${d[0]}</b>, «${d[1]}» <span style="color:var(--muted);font-size:.85rem">(día ${curDay + 1} de 20)</span></p>
       <ol class="daylist">${DIAS.map((x, j) => `<li class="${j === curDay ? "me" : ""}"><b>${j + 1}. ${x[0]}</b> · ${x[1]}</li>`).join("")}</ol>`;
   }
-  const nota = ["tecpatl","quiahuitl","ozomatli","xiuh"].includes(k) ? `<p style="color:var(--muted);font-size:.85rem"><i>En la foto, esta fecha es demasiado pequeña para señalarla: está junto a los brazos del glifo central.</i></p>` : "";
+  const nota = ["tecpatl","quiahuitl","ozomatli","xiuh"].includes(k) ? `<p style="color:var(--muted);font-size:.85rem"><i>Esta fecha es muy pequeña para señalarla sobre la foto: está junto a los brazos del glifo central.</i></p>` : "";
   info.innerHTML = `<div class="ih"><div class="ring">${p.ring}</div><h2>${p.t}</h2><div class="nah">${p.n}</div></div>
     <div class="ib">${nota}${k === "dias" ? extra + p.h : p.h}
       <div class="chipset">${ORDEN.map(o => `<button data-k="${o}" class="${o === k ? "on" : ""}">${P[o].t.replace(/^(Primer|Segundo|Tercer|Cuarto) Sol: /, "")}</button>`).join("")}</div>
