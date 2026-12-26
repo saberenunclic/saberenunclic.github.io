@@ -125,6 +125,67 @@ svg.plano .pin.on circle.p{animation:pulse 1.6s ease-in-out infinite}
 .fact b{display:block;font-family:Fraunces,serif;font-size:1.5rem;line-height:1.1}
 .fact span{font-size:.8rem;color:var(--muted)}
 
+
+/* ── Matemáticas ── */
+.m-intro{background:var(--card);border:1px solid var(--line);padding:22px clamp(18px,3vw,32px);margin-bottom:16px}
+.m-intro h2{font-family:Fraunces,serif;font-size:clamp(1.6rem,3.6vw,2.2rem);margin:.15em 0 .3em}
+.m-intro p{max-width:780px;margin:0}
+.m-index{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.m-index a{font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--paper)}
+.m-index a:hover{background:var(--ink);color:var(--paper)}
+.m-card{background:var(--card);border:1px solid var(--line);padding:22px clamp(18px,3vw,32px) 24px clamp(18px,3vw,32px);margin-bottom:16px;position:relative;scroll-margin-top:12px}
+.m-card h3{font-family:Fraunces,serif;font-weight:600;font-size:1.4rem;margin:0 0 8px;padding:5px 0 0 48px;line-height:1.25;min-height:36px}
+.m-num{position:absolute;left:clamp(18px,3vw,32px);top:22px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-family:Fraunces,serif;font-weight:800;display:flex;align-items:center;justify-content:center}
+.m-card p{max-width:820px}
+.m-note{font-size:.85rem;color:var(--muted)}
+.m-list{max-width:820px;padding-left:20px} .m-list li{margin-bottom:8px}
+.m-try{background:var(--paper);border:1px solid var(--line);padding:14px 16px;margin-top:10px;max-width:820px}
+.m-try label{font-weight:600;display:block;margin-bottom:6px}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-try input{font:inherit;font-size:1.1rem;width:150px;padding:6px 10px;border:1.5px solid var(--ink);background:var(--card)}
+.m-hint{font-size:.8rem;color:var(--muted)}
+.m-btn{background:var(--ink);color:var(--paper);border:none;padding:8px 14px}
+.glyphrow{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 14px}
+.glyphrow > div{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);padding:6px 12px 6px 8px}
+.glyphrow svg{width:34px;height:34px}
+.glyphrow b{font-family:Fraunces,serif;font-size:1.1rem} .glyphrow span{font-size:.8rem;color:var(--muted)}
+.numout{margin-top:10px}
+.numout .grp{display:inline-flex;flex-direction:column;align-items:center;margin:4px 10px 4px 0;vertical-align:top}
+.numout .grp .ic{display:flex;flex-wrap:wrap;max-width:190px;gap:2px;justify-content:center}
+.numout .grp svg{width:26px;height:26px}
+.numout .grp small{color:var(--muted);font-size:.75rem;margin-top:2px}
+.numout .sum{font-size:.9rem;margin-top:8px}
+.gears{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin:12px 0}
+#gearSvg{width:100%;height:auto;background:var(--paper);border:1px solid var(--line)}
+.gear-side{background:var(--paper);border:1px solid var(--line);padding:14px 16px}
+.today{display:flex;align-items:baseline;gap:6px;color:var(--muted);font-size:.85rem}
+.today b{font-family:Fraunces,serif;font-size:1.6rem;color:var(--ink)}
+.gname{font-family:Fraunces,serif;font-weight:800;font-size:1.9rem;color:var(--accent);line-height:1.1;margin-top:4px}
+.gmean{color:var(--muted);margin-bottom:10px}
+.gbtns{display:flex;flex-wrap:wrap;gap:6px}
+.gbtns button,.gjump button{background:var(--card);border:1.5px solid var(--ink);padding:5px 10px;font-size:.85rem}
+.gbtns button:hover,.gjump button:hover{background:var(--ink);color:var(--paper)}
+.gjump{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:.85rem}
+.gjump input{width:70px;font:inherit;padding:4px 6px;border:1.5px solid var(--ink)}
+.yearbar{display:flex;height:38px;max-width:820px;border:1px solid var(--line);margin:10px 0}
+.yearbar i{flex:20;border-right:1px solid var(--card);background:var(--accent2);display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:.7rem}
+.yearbar i.n{flex:5;background:var(--accent)}
+.eq{font-family:Fraunces,serif;font-size:clamp(1rem,2.4vw,1.25rem);background:var(--paper);border-left:4px solid var(--accent);padding:10px 14px;margin:10px 0;max-width:820px}
+.eq b{color:var(--accent)}
+.cycle,.sync,.suns{max-width:820px;margin:12px 0}
+.cycle svg,.sync svg,.suns svg{width:100%;height:auto;display:block}
+.yout{font-family:Fraunces,serif;font-size:1.6rem;font-weight:800;color:var(--accent);margin-top:10px;min-height:1.6em}
+.yout small{display:block;font-family:"Work Sans",sans-serif;font-size:.85rem;font-weight:400;color:var(--muted)}
+.ychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ychips button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.8rem}
+.ychips button:hover{background:var(--ink);color:var(--paper)}
+.geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.geo-img{background:#1d1915;padding:10px}
+#geoSvg{width:100%;height:auto;display:block}
+.geo-btns{color:#e9dfcf;margin-top:8px}
+.geo-txt h4{font-family:Fraunces,serif;font-size:1.15rem;margin:0 0 6px}
+@media (max-width:900px){ .gears,.geo{grid-template-columns:1fr} }
+
 .article{background:var(--card);border:1px solid var(--line);padding:24px clamp(18px,4vw,44px);max-width:820px}
 .article h2{font-family:Fraunces,serif;font-size:1.7rem;margin:.2em 0 .4em}
 .article h3{font-family:Fraunces,serif;font-weight:600;font-size:1.15rem;margin:1.2em 0 .3em}
@@ -164,6 +225,7 @@ footer .copy{margin-top:8px}
 
   <nav class="tabs" aria-label="Secciones">
     <button data-go="piedra">La piedra</button>
+    <button data-go="matematicas">Las matemáticas</button>
     <button data-go="historia">Su historia</button>
     <button data-go="acerca">Sobre los datos</button>
   </nav>
@@ -177,10 +239,147 @@ footer .copy{margin-top:8px}
           <button class="ghost" id="verZonas">Mostrar los puntos</button>
         </div>
         <svg class="stone" id="stone" viewBox="0 0 1000 1000" role="img" aria-label="Fotografía de la Piedra del Sol con sus partes señaladas"></svg>
-        <p class="stone-note">Fotografía: INAH, Canon. Proyecto de Digitalización de las Colecciones Arqueológicas del Museo Nacional de Antropología. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:#e9c98a">CC BY-SA 4.0</a>, vía Wikimedia Commons; recortada.</p>
+        <p class="stone-note">La Piedra del Sol en la Sala Mexica del Museo Nacional de Antropología.</p>
       </div>
       <aside class="info" id="info" aria-live="polite"></aside>
     </div>
+  </section>
+
+
+  <!-- MATEMÁTICAS -->
+  <section class="view" id="v-matematicas">
+    <div class="m-intro">
+      <span class="kicker">Las matemáticas de la Piedra del Sol</span>
+      <h2>Una piedra hecha de números</h2>
+      <p>La Piedra del Sol no es un calendario para consultar fechas, pero está construida con los números del tiempo mexica: el 20, el 13, el 4, el 52. Detrás de sus anillos hay un sistema de numeración, una cuenta de días que funciona como un engranaje, aritmética de residuos que los mexicas manejaban sin escribir una sola ecuación, y una geometría de círculos y simetrías.</p>
+      <nav class="m-index" id="mIndex"></nav>
+    </div>
+
+    <article class="m-card" id="m1">
+      <div class="m-num">1</div>
+      <h3>Contar de veinte en veinte</h3>
+      <p>Los mexicas contaban en <b>base 20</b>, quizá porque una persona tiene veinte dedos entre manos y pies. Nosotros agrupamos de diez en diez (unidades, decenas, centenas); ellos agrupaban de veinte en veinte, y cada potencia de 20 tenía su propio signo:</p>
+      <div class="glyphrow" id="glyphLegend"></div>
+      <p>En la piedra los números aparecen sólo con <b>puntos</b>: trece puntos en la fecha <i>13 Caña</i> de arriba, cuatro puntos en cada uno de los cuatro soles (<i>nahui</i>, «cuatro»), uno en <i>1 Pedernal</i> y en <i>1 Lluvia</i>, siete en <i>7 Mono</i>. A diferencia de los mayas, que usaban una barra para el cinco, los mexicas escribían los números del calendario sólo con puntos: nunca pasaban de 13.</p>
+      <div class="m-try">
+        <label for="numIn">Escribe un número y míralo como lo escribiría un escriba mexica:</label>
+        <div class="m-row"><input id="numIn" type="number" min="1" max="159999" value="365"><span class="m-hint">del 1 al 159,999</span></div>
+        <div id="numOut" class="numout"></div>
+      </div>
+    </article>
+
+    <article class="m-card" id="m2">
+      <div class="m-num">2</div>
+      <h3>13 × 20 = 260: el engranaje de los días</h3>
+      <p>El anillo de los <b>20 signos</b> es la mitad de la cuenta ritual, el <i>tonalpohualli</i>. La otra mitad es un número del <b>1 al 13</b>. Cada día avanzan los dos a la vez, como dos ruedas dentadas engranadas: <i>1 Lagarto, 2 Viento, 3 Casa…</i> hasta <i>13 Caña</i>; luego el número vuelve a 1 pero el signo sigue: <i>1 Jaguar</i>.</p>
+      <div class="gears">
+        <svg id="gearSvg" viewBox="0 0 540 300" aria-label="Dos ruedas: una de 13 números y otra de 20 signos"></svg>
+        <div class="gear-side">
+          <div class="today"><span>Día</span><b id="gDay">1</b><span>de 260</span></div>
+          <div class="gname" id="gName">1 Cipactli</div>
+          <div class="gmean" id="gMean">1 Lagarto</div>
+          <div class="gbtns">
+            <button data-g="1">+1 día</button><button data-g="13">+13</button><button data-g="20">+20</button><button data-g="-1">−1 día</button><button data-g="0">Reiniciar</button>
+          </div>
+          <label class="gjump">Ir al día <input id="gIn" type="number" min="1" max="260" value="17"> <button id="gGo">Ir</button></label>
+        </div>
+      </div>
+      <p><b>¿Por qué 260 y no otro número?</b> Porque 13 y 20 no tienen ningún divisor en común (son <i>primos entre sí</i>). Por eso cada combinación de número y signo aparece <b>exactamente una vez</b> antes de que se repita la primera, y eso ocurre después de 13 × 20 = 260 días. Si las ruedas fueran de 12 y 20, que comparten el 4, sólo habría 60 combinaciones. Los matemáticos llaman a esto el <i>teorema chino del residuo</i>; los sacerdotes mexicas lo aplicaban siglos antes de que tuviera ese nombre.</p>
+      <p class="m-note">Prueba: el nombre del Quinto Sol, <i>4 Ollin</i> («4 Movimiento»), es el día 17 de la cuenta. Escribe 17 y pulsa «Ir».</p>
+    </article>
+
+    <article class="m-card" id="m3">
+      <div class="m-num">3</div>
+      <h3>365 = 18 × 20 + 5</h3>
+      <p>Junto a la cuenta ritual corría el año solar, el <i>xiuhpohualli</i>: <b>18 «meses» de 20 días</b> (360 días) más <b>5 días sobrantes</b>, los <i>nemontemi</i>, que se consideraban aciagos. Otra vez el 20 como unidad básica.</p>
+      <div class="yearbar" id="yearBar"></div>
+    </article>
+
+    <article class="m-card" id="m4">
+      <div class="m-num">4</div>
+      <h3>La rueda de 52 años: un mínimo común múltiplo</h3>
+      <p>Si las dos cuentas empiezan juntas, ¿cuándo vuelven a coincidir? Cuando haya pasado un número de días que sea múltiplo de 260 <i>y</i> de 365 a la vez: su <b>mínimo común múltiplo</b>.</p>
+      <div class="eq">mcm(260, 365) = <span>260 × 365</span> ÷ <span>mcd(260, 365)</span> = 94,900 ÷ 5 = <b>18,980 días</b></div>
+      <div class="eq">18,980 = <b>52</b> × 365 = <b>73</b> × 260</div>
+      <p>Es decir, <b>52 años solares</b> o <b>73 cuentas rituales</b>. Ese ciclo era el <i>xiuhmolpilli</i>, la «atadura de los años», el «siglo» mexica. Al terminar, se apagaban todos los fuegos y se encendía el <b>Fuego Nuevo</b> en el cerro de la Estrella; si el fuego no prendía, el Sol podía no volver a salir. La última ceremonia antes de la Conquista fue en <b>1507</b>, un año <i>2 Caña</i>, en tiempos de Moctezuma II.</p>
+      <div class="cycle" id="cycleViz"></div>
+    </article>
+
+    <article class="m-card" id="m5">
+      <div class="m-num">5</div>
+      <h3>Sólo cuatro signos pueden dar nombre a un año</h3>
+      <p>Cada año llevaba el nombre de un día. Aquí aparece una pieza de <b>aritmética modular</b> (la de los residuos):</p>
+      <ul class="m-list">
+        <li>365 = 18 × 20 + <b>5</b>. Al pasar un año, el signo avanza 5 lugares en la rueda de 20. Saltando de 5 en 5 sobre 20 casillas sólo se visitan <b>4</b> (20 ÷ 5 = 4): <i>Caña, Pedernal, Casa y Conejo</i>. Son los cuatro «cargadores del año».</li>
+        <li>365 = 28 × 13 + <b>1</b>. Al pasar un año, el número avanza sólo 1: 1, 2, 3… 13.</li>
+        <li>4 signos × 13 números = <b>52 nombres de año</b> distintos. Después de 52 años, el nombre se repite: otra vez la rueda de 52.</li>
+      </ul>
+      <p>La fecha <b>13 Caña</b>, en lo alto de la piedra, es uno de esos 52 nombres de año.</p>
+      <div class="m-try">
+        <label for="yIn">¿Qué nombre mexica tuvo (o tendrá) un año?</label>
+        <div class="m-row"><input id="yIn" type="number" min="1" max="3000" value="2026"><button id="yGo" class="m-btn">Calcular</button></div>
+        <div id="yOut" class="yout"></div>
+        <div class="ychips" id="yChips"></div>
+        <p class="m-note">Se usa la correlación del arqueólogo Alfonso Caso, en la que 1519 fue el año <i>1 Caña</i>. Los especialistas no coinciden en qué día empezaba el año, así que el nombre corresponde a la mayor parte del año europeo, no a todos sus días.</p>
+      </div>
+    </article>
+
+    <article class="m-card" id="m6">
+      <div class="m-num">6</div>
+      <h3>Los cuatro soles: todo en múltiplos de 52</h3>
+      <p>Según una de las versiones del mito, las cuatro eras anteriores duraron 676, 364, 312 y 676 años. No son números al azar: <b>todos son múltiplos de 52</b>, el siglo mexica.</p>
+      <div class="suns" id="sunsViz"></div>
+      <p>En total, 676 + 364 + 312 + 676 = <b>2,028 años = 39 siglos de 52</b>. Y 676 tiene otra curiosidad: es 26 × 26, y también 13 × 52. Las duraciones cambian según la fuente, pero en todas las versiones el mito se mide en ciclos del calendario.</p>
+    </article>
+
+    <article class="m-card" id="m7">
+      <div class="m-num">7</div>
+      <h3>Venus entra en la cuenta: 104 años</h3>
+      <p>Los pueblos mesoamericanos observaban a Venus con mucha atención. El planeta vuelve a la misma posición respecto al Sol cada <b>584 días</b> en promedio. Y aquí ocurre otra coincidencia de mínimos comunes múltiplos:</p>
+      <div class="eq">5 ciclos de Venus = 5 × 584 = <b>2,920 días</b> = 8 × 365 = <b>8 años</b></div>
+      <div class="eq">104 años = 2 × 52 = 37,960 días = <b>146</b> × 260 = <b>65</b> × 584</div>
+      <p>Cada 104 años coincidían las tres cuentas: la ritual, la solar y la de Venus. Las fuentes del centro de México llaman a ese periodo <i>huehuetiliztli</i>, «una vejez». La Piedra del Sol no representa a Venus, pero pertenece al mismo sistema de ciclos encajados.</p>
+      <div class="sync" id="syncViz"></div>
+    </article>
+
+    <article class="m-card" id="m8">
+      <div class="m-num">8</div>
+      <h3>Geometría: círculos, sectores y simetría</h3>
+      <div class="geo">
+        <div class="geo-img">
+          <svg id="geoSvg" viewBox="0 0 1000 1000" aria-label="La piedra con su geometría dibujada encima"></svg>
+          <div class="seg geo-btns" id="geoBtns">
+            <button data-l="circ" class="on">Círculos</button><button data-l="s20">20 sectores</button><button data-l="s8">8 rayos</button><button data-l="s4">Cuadrado</button><button data-l="eje">Simetría</button>
+          </div>
+        </div>
+        <div class="geo-txt" id="geoTxt"></div>
+      </div>
+    </article>
+
+    <article class="m-card" id="m9">
+      <div class="m-num">9</div>
+      <h3>El monolito en números</h3>
+      <div class="facts">
+        <div class="fact"><b>3.6 m</b><span>de diámetro</span></div>
+        <div class="fact"><b>≈ 11.3 m</b><span>de circunferencia: π × 3.6</span></div>
+        <div class="fact"><b>≈ 10.2 m²</b><span>de superficie labrada: π × 1.8²</span></div>
+        <div class="fact"><b>24.5 t</b><span>de peso</span></div>
+      </div>
+      <p><b>Un problema para resolver:</b> ¿cuánta roca es? El basalto pesa entre 2.7 y 3.0 toneladas por metro cúbico. Si tomamos 2.9, el volumen es 24.5 ÷ 2.9 ≈ <b>8.4 m³</b>: más o menos un cubo de 2 metros por lado (2 × 2 × 2 = 8). Un cilindro perfecto de 3.6 m de diámetro y 98 cm de grueso tendría unos 10 m³; la diferencia se explica porque el bloque es irregular, está roto en las orillas y no tiene el mismo grosor en todas partes.</p>
+      <p>Y otro: si la piedra se arrastró desde unos 20 km de distancia y se avanzaba un kilómetro por día, el traslado habría tomado tres semanas. Las crónicas cuentan que se necesitaron cientos de hombres, cuerdas, palancas y rodillos.</p>
+    </article>
+
+    <article class="m-card" id="m10">
+      <div class="m-num">10</div>
+      <h3>Lo que <i>no</i> está en la piedra</h3>
+      <p>Alrededor de la Piedra del Sol circulan muchas afirmaciones matemáticas sin fundamento. Conviene saber distinguirlas:</p>
+      <ul class="m-list">
+        <li><b>«Sirve para calcular fechas».</b> No: representa los signos del calendario, pero no tiene ningún mecanismo ni tabla para contar días. León y Gama pensó en 1792 que podía funcionar como reloj de sol; hoy esa idea está descartada.</li>
+        <li><b>«Está diseñada con la proporción áurea».</b> No hay ninguna medición publicada que lo demuestre. En un dibujo con tantos círculos siempre se pueden encontrar dos medidas cuyo cociente se parezca a 1.618.</li>
+        <li><b>«Predijo el fin del mundo en 2012».</b> Esa fecha viene de la cuenta larga maya, que no aparece en la piedra.</li>
+      </ul>
+      <p>Lo que sí está, y no es poco, es un sistema de números en base 20, ciclos encajados que se calculan con divisores comunes y una composición geométrica cuidadosa.</p>
+    </article>
   </section>
 
   <!-- HISTORIA -->
@@ -205,7 +404,7 @@ footer .copy{margin-top:8px}
       <span class="kicker">Sobre los datos</span>
       <h2>De dónde viene cada dato</h2>
       <h3>Las fotografías</h3>
-      <p>La foto principal es de INAH y Canon (Proyecto de Digitalización de las Colecciones Arqueológicas del Museo Nacional de Antropología). Se publica en Wikimedia Commons con licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0); aquí aparece recortada y sobre un fondo oscuro. Esa licencia se aplica sólo a la fotografía. La foto de la línea del tiempo, con el presidente Venustiano Carranza al pie de la piedra en el antiguo Museo Nacional en 1917 (foto Casasola), es de dominio público.</p>
+      <p>La foto principal muestra la piedra en la Sala Mexica del Museo Nacional de Antropología. La de la línea del tiempo, con el presidente Venustiano Carranza al pie de la piedra en el antiguo Museo Nacional en 1917 (foto Casasola), es de dominio público.</p>
       <p>Las zonas que se pueden pulsar están colocadas a mano sobre la foto. Las cuatro fechas pequeñas del centro no se marcan sobre la imagen; se pueden consultar con los botones del panel.</p>
       <h3>Historia y significado</h3>
       <p>Museo Nacional de Antropología (INAH); Eduardo Matos Moctezuma y Felipe Solís, <i>El Calendario Azteca y otros monumentos solares</i> (2004); Leonardo López Luján, «El adiós y triste queja del gran Calendario Azteca»; las crónicas de Diego Durán y Juan de Torquemada; Antonio de León y Gama, <i>Descripción histórica y cronológica de las dos piedras</i> (1792), y los artículos de Wikipedia sobre la Piedra del Sol.</p>
@@ -214,7 +413,7 @@ footer .copy{margin-top:8px}
     </article>
   </section>
 
-  <footer>Serie «Saber en un clic» · La Piedra del Sol · Por Arturo Ortega Morán. Foto principal: INAH, Canon (CC BY-SA 4.0). Fuentes: Museo Nacional de Antropología (INAH), Matos Moctezuma y Solís, López Luján, Durán, León y Gama, Wikipedia.<br>Otras entregas de la serie: <a href="../mentes-brillantes/">Mentes brillantes</a> · <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../nuevo-leon/">Nuevo León</a> · <a href="../mexico/">México, estado por estado</a> · <a href="../">Ver todas</a>
+  <footer>Serie «Saber en un clic» · La Piedra del Sol · Por Arturo Ortega Morán. Fuentes: Museo Nacional de Antropología (INAH), Matos Moctezuma y Solís, López Luján, Durán, León y Gama, Wikipedia.<br>Otras entregas de la serie: <a href="../mentes-brillantes/">Mentes brillantes</a> · <a href="../tabla-periodica/">Historias de la Tabla Periódica</a> · <a href="../nuevo-leon/">Nuevo León</a> · <a href="../mexico/">México, estado por estado</a> · <a href="../">Ver todas</a>
     <div class="copy">© 2026 Arturo Ortega Morán. Serie «Saber en un clic». Todos los derechos reservados.</div>
   </footer>
 </div>
@@ -288,36 +487,34 @@ const P = {
 const ORDEN = ["rostro","garras","ollin","sol1","sol2","sol3","sol4","tecpatl","quiahuitl","ozomatli","xiuh","dias","quin","rayos","serp","cabezas","acatl","borde"];
 
 /* ═════════ Fotografía y zonas pulsables ═════════ */
-const C = 500, CX = 492, CY = 513;
+// La foto está tomada un poco desde abajo: el centro de cada anillo sube a medida que el anillo es más pequeño.
 const rad = a => a * Math.PI / 180;
 const f = n => n.toFixed(1);
-const pt = (r, a) => [CX + r * Math.sin(rad(a)), CY - r * Math.cos(rad(a))];
-const P2 = (r, a) => pt(r, a).map(f).join(",");
+const cen = r => [494 + 6 * r / 470, 463 + 37 * r / 470];
+const CX = cen(0)[0], CY = cen(0)[1];
+const ptR = (r, a) => { const [x, y] = cen(r); return [x + r * Math.sin(rad(a)), y - r * Math.cos(rad(a))]; };
+const P2 = (r, a) => ptR(r, a).map(f).join(",");
 function arc(r1, r2, a1, a2){
   const L = (a2 - a1) > 180 ? 1 : 0;
   return `M${P2(r2,a1)}A${r2},${r2} 0 ${L} 1 ${P2(r2,a2)}L${P2(r1,a2)}A${r1},${r1} 0 ${L} 0 ${P2(r1,a1)}Z`;
 }
-const ring = (r1, r2) => `M${CX},${CY-r2}a${r2},${r2} 0 1 0 0.01,0ZM${CX},${CY-r1}a${r1},${r1} 0 1 1 -0.01,0Z`;
+const ring = (r1, r2) => { const [x2, y2] = cen(r2), [x1, y1] = cen(r1); return `M${f(x2)},${f(y2-r2)}a${r2},${r2} 0 1 0 0.01,0ZM${f(x1)},${f(y1-r1)}a${r1},${r1} 0 1 1 -0.01,0Z`; };
 const box = (x, y, w, h, r = 6) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}Z`;
 const circ = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 -${2 * r},0Z`;
-const OX = 484, OY = 512;
-const ringO = (r1, r2) => `M${OX},${OY-r2}a${r2},${r2} 0 1 0 0.01,0ZM${OX},${OY-r1}a${r1},${r1} 0 1 1 -0.01,0Z`;
-const ptO = (r, a) => [OX + r * Math.sin(rad(a)), OY - r * Math.cos(rad(a))].map(f).join(",");
-function arcO(r1, r2, a1, a2){ const L = (a2 - a1) > 180 ? 1 : 0; return `M${ptO(r2,a1)}A${r2},${r2} 0 ${L} 1 ${ptO(r2,a2)}L${ptO(r1,a2)}A${r1},${r1} 0 ${L} 0 ${ptO(r1,a1)}Z`; }
 function hs(key, d, label, extra = ""){ return `<g class="hs" data-k="${key}" ${extra} tabindex="0" role="button" aria-label="${label}"><path class="hit" d="${d}"/></g>`; }
 
 let H = "";
-H += hs("borde", ringO(442, 474), P.borde.t);
-H += hs("serp", arcO(370, 442, 9, 152) + arcO(370, 442, 208, 351), P.serp.t);
-H += hs("acatl", box(440, 36, 104, 80), P.acatl.t);
-H += hs("rayos", ring(300, 375), P.rayos.t);
-H += hs("cabezas", "M300,800 L690,800 L705,900 L650,995 L345,995 L285,900 Z", P.cabezas.t);
-H += hs("quin", ring(255, 300), P.quin.t);
-for (let i = 0; i < 20; i++){ const a = -(i * 18 + 9); H += hs("dias", arc(212, 255, a - 9, a + 9), `${DIAS[i][0]}, ${DIAS[i][1]}`, `data-i="${i}"`); }
-H += hs("ollin", ring(88, 212), P.ollin.t);
-[["sol1",600,402],["sol2",388,405],["sol3",385,630],["sol4",600,632]].forEach(([k, x, y]) => H += hs(k, box(x - 50, y - 47, 100, 94), P[k].t));
-H += hs("garras", circ(322, 515, 40) + circ(660, 515, 40), P.garras.t);
-H += hs("rostro", circ(490, 515, 74), P.rostro.t);
+H += hs("borde", ring(445, 472), P.borde.t);
+H += hs("serp", arc(345, 445, 9, 152) + arc(345, 445, 208, 351), P.serp.t);
+H += hs("acatl", box(450, 32, 96, 74), P.acatl.t);
+H += hs("rayos", ring(295, 345), P.rayos.t);
+H += hs("cabezas", "M300,745 L700,745 L720,860 L660,962 L340,962 L280,860 Z", P.cabezas.t);
+H += hs("quin", ring(250, 295), P.quin.t);
+for (let i = 0; i < 20; i++){ const a = -(i * 18 + 9); H += hs("dias", arc(205, 250, a - 9, a + 9), `${DIAS[i][0]}, ${DIAS[i][1]}`, `data-i="${i}"`); }
+H += hs("ollin", ring(75, 205), P.ollin.t);
+[["sol1",624,363],["sol2",390,364],["sol3",386,570],["sol4",628,570]].forEach(([k, x, y]) => H += hs(k, box(x - 50, y - 47, 100, 94), P[k].t));
+H += hs("garras", circ(326, 462, 38) + circ(664, 462, 38), P.garras.t);
+H += hs("rostro", circ(495, 468, 70), P.rostro.t);
 
 const svg = document.getElementById("stone");
 svg.innerHTML = `<image href="piedra.jpg" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/><g id="zonas">${H}</g>`;
@@ -435,6 +632,151 @@ function etapa(i){
 tl.addEventListener("click", e => { const li = e.target.closest("li"); if (li) etapa(+li.dataset.i); });
 etapa(0);
 
+
+/* ═════════ Matemáticas ═════════ */
+const SVGNS = "http://www.w3.org/2000/svg";
+const ICON = {
+  1: `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="8" fill="#a8322a"/></svg>`,
+  20: `<svg viewBox="0 0 34 34"><path d="M9,31 L9,4" stroke="#221d18" stroke-width="2.4"/><path d="M9,5 L28,5 L28,18 L9,18 Z" fill="#a8322a"/><path d="M9,9.5 L28,9.5 M9,13.5 L28,13.5" stroke="#f2ece1" stroke-width="1.2"/></svg>`,
+  400: `<svg viewBox="0 0 34 34"><path d="M17,32 L17,10" stroke="#221d18" stroke-width="2"/><path d="M17,12 C8,10 6,4 9,2 M17,12 C26,10 28,4 25,2 M17,17 C9,16 5,11 6,8 M17,17 C25,16 29,11 28,8 M17,22 C10,22 6,18 6,15 M17,22 C24,22 28,18 28,15" stroke="#2e7d77" stroke-width="2" fill="none"/></svg>`,
+  8000: `<svg viewBox="0 0 34 34"><path d="M10,12 C4,18 5,31 17,31 C29,31 30,18 24,12 Z" fill="#c9952f" stroke="#221d18" stroke-width="1.4"/><path d="M11,12 L23,12 L20,7 L14,7 Z" fill="#c9952f" stroke="#221d18" stroke-width="1.4"/><path d="M12,12 L22,12" stroke="#a8322a" stroke-width="2.4"/><path d="M13,20 l2,2 m3,-4 l2,2 m-6,5 l2,2" stroke="#221d18" stroke-width="1.2"/></svg>`
+};
+const NOMB = { 1: ["un punto", "1"], 20: ["una bandera (pantli)", "20"], 400: ["una pluma o cabellera (tzontli)", "400 = 20 × 20"], 8000: ["una bolsa de copal (xiquipilli)", "8,000 = 20 × 20 × 20"] };
+document.getElementById("glyphLegend").innerHTML = [1, 20, 400, 8000].map(v => `<div>${ICON[v]}<div><b>${fmtN(v)}</b><br><span>${NOMB[v][0]}</span></div></div>`).join("");
+function fmtN(n){ return n.toLocaleString("es-MX"); }
+function numMexica(){
+  let n = Math.floor(+document.getElementById("numIn").value || 0);
+  const out = document.getElementById("numOut");
+  if (n < 1 || n > 159999){ out.innerHTML = `<p class="m-note">Escribe un número entre 1 y 159,999.</p>`; return; }
+  const parts = []; let r = n;
+  [8000, 400, 20, 1].forEach(v => { const q = Math.floor(r / v); r -= q * v; if (q) parts.push([v, q]); });
+  out.innerHTML = parts.map(([v, q]) => `<div class="grp"><div class="ic">${ICON[v].repeat(q)}</div><small>${q} × ${fmtN(v)}</small></div>`).join("") +
+    `<div class="sum">${parts.map(([v, q]) => `${q} × ${fmtN(v)}`).join(" + ")} = <b>${fmtN(n)}</b></div>`;
+}
+document.getElementById("numIn").addEventListener("input", numMexica); numMexica();
+
+/* engranaje 13 × 20 */
+const G = document.getElementById("gearSvg");
+const A = { x: 128, y: 150, r: 92 }, B = { x: 398, y: 150, r: 124 };
+function gearMarkup(){
+  let s = `<g id="wA" style="transition:transform .45s cubic-bezier(.3,.8,.3,1);transform-origin:${A.x}px ${A.y}px">`;
+  s += `<circle cx="${A.x}" cy="${A.y}" r="${A.r + 14}" fill="#2e7d77"/><circle cx="${A.x}" cy="${A.y}" r="${A.r - 22}" fill="#f2ece1"/>`;
+  for (let i = 0; i < 13; i++){
+    const a = i * 360 / 13; const x = A.x + A.r * Math.cos(rad(a)), y = A.y + A.r * Math.sin(rad(a));
+    s += `<g transform="translate(${f(x)} ${f(y)})"><circle r="12" fill="#f2ece1" data-a="${i}"/><text text-anchor="middle" dy="4.5" font-size="13" font-weight="600" font-family="Work Sans">${i + 1}</text></g>`;
+  }
+  s += `</g><g id="wB" style="transition:transform .45s cubic-bezier(.3,.8,.3,1);transform-origin:${B.x}px ${B.y}px">`;
+  s += `<circle cx="${B.x}" cy="${B.y}" r="${B.r + 14}" fill="#a8322a"/><circle cx="${B.x}" cy="${B.y}" r="${B.r - 30}" fill="#f2ece1"/>`;
+  for (let i = 0; i < 20; i++){
+    const a = 180 - i * 18; const x = B.x + B.r * Math.cos(rad(a)), y = B.y + B.r * Math.sin(rad(a));
+    s += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(Math.cos(rad(a)) < 0 ? a + 180 : a)})"><rect x="-24" y="-9" width="48" height="18" rx="4" fill="#f2ece1" data-b="${i}"/><text text-anchor="middle" dy="4" font-size="9.5" font-family="Work Sans">${DIAS[i][0]}</text></g>`;
+  }
+  s += `</g><path d="M${A.x + A.r + 20},${A.y - 18} L${B.x - B.r - 20},${A.y - 18} M${A.x + A.r + 20},${A.y + 18} L${B.x - B.r - 20},${A.y + 18}" stroke="#221d18" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += `<text x="${A.x}" y="${A.y + 5}" text-anchor="middle" font-family="Fraunces" font-size="15" font-weight="800">13</text><text x="${A.x}" y="${A.y + 20}" text-anchor="middle" font-size="9" font-family="Work Sans" fill="#6a6157">números</text>`;
+  s += `<text x="${B.x}" y="${B.y + 5}" text-anchor="middle" font-family="Fraunces" font-size="15" font-weight="800">20</text><text x="${B.x}" y="${B.y + 20}" text-anchor="middle" font-size="9" font-family="Work Sans" fill="#6a6157">signos</text>`;
+  G.innerHTML = s;
+}
+gearMarkup();
+let gd = 0, rotA = 0, rotB = 0;
+function gearSet(nd, animate = true){
+  const delta = nd - gd; gd = ((nd % 260) + 260) % 260;
+  rotA -= delta * 360 / 13; rotB += delta * 18;   // las ruedas giran en sentidos opuestos
+  if (!animate || Math.abs(delta) > 26){ rotA = -gd * 360 / 13; rotB = gd * 18; }
+  const wA = document.getElementById("wA"), wB = document.getElementById("wB");
+  wA.style.transform = `rotate(${rotA}deg)`; wB.style.transform = `rotate(${rotB}deg)`;
+  const n = gd % 13, sgn = gd % 20;
+  G.querySelectorAll("[data-a]").forEach(c => c.setAttribute("fill", +c.dataset.a === n ? "#ffd166" : "#f2ece1"));
+  G.querySelectorAll("[data-b]").forEach(c => c.setAttribute("fill", +c.dataset.b === sgn ? "#ffd166" : "#f2ece1"));
+  document.getElementById("gDay").textContent = gd + 1;
+  document.getElementById("gName").textContent = `${n + 1} ${DIAS[sgn][0]}`;
+  document.getElementById("gMean").textContent = `${n + 1} ${DIAS[sgn][1]}` + (gd === 16 ? " · el nombre del Quinto Sol" : gd === 0 ? " · el primer día de la cuenta" : "");
+}
+document.querySelector(".gbtns").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; const v = +b.dataset.g; gearSet(v === 0 ? 0 : gd + v, v !== 0); });
+document.getElementById("gGo").addEventListener("click", () => { const v = Math.max(1, Math.min(260, Math.floor(+document.getElementById("gIn").value || 1))); gearSet(v - 1, false); });
+gearSet(0, false);
+
+/* año de 365 */
+document.getElementById("yearBar").innerHTML = Array.from({ length: 18 }, (_, i) => `<i title="Veintena ${i + 1}">${i + 1}</i>`).join("") + `<i class="n" title="Nemontemi">5</i>`;
+
+/* 73 × 260 = 52 × 365 */
+(function(){
+  const W = 820, x0 = 10, w = 800; let s = `<svg viewBox="0 0 ${W} 120">`;
+  s += `<text x="${x0}" y="14" font-size="12" font-family="Work Sans" fill="#2e7d77" font-weight="600">73 cuentas rituales de 260 días</text>`;
+  for (let i = 0; i < 73; i++){ const x = x0 + i * w / 73; s += `<rect x="${f(x)}" y="20" width="${f(w / 73 - 1)}" height="22" fill="#2e7d77" opacity="${i % 2 ? .75 : 1}"/>`; }
+  s += `<text x="${x0}" y="70" font-size="12" font-family="Work Sans" fill="#a8322a" font-weight="600">52 años solares de 365 días</text>`;
+  for (let i = 0; i < 52; i++){ const x = x0 + i * w / 52; s += `<rect x="${f(x)}" y="76" width="${f(w / 52 - 1)}" height="22" fill="#a8322a" opacity="${i % 2 ? .75 : 1}"/>`; }
+  s += `<path d="M${x0},16 L${x0},104 M${x0 + w},16 L${x0 + w},104" stroke="#221d18" stroke-width="2"/>`;
+  s += `<text x="${x0 + w}" y="116" text-anchor="end" font-size="12" font-family="Work Sans">18,980 días: las dos cuentas vuelven a empezar juntas</text></svg>`;
+  document.getElementById("cycleViz").innerHTML = s;
+})();
+
+/* nombre del año */
+const PORT = [["Ácatl", "Caña"], ["Técpatl", "Pedernal"], ["Calli", "Casa"], ["Tochtli", "Conejo"]];
+const NUMN = ["Ce","Ome","Ei","Nahui","Macuilli","Chicuace","Chicome","Chicuei","Chicnahui","Matlactli","Matlactli once","Matlactli omome","Matlactli omei"];
+const HITOS = { 1325: "fundación de México-Tenochtitlan (fecha tradicional)", 1479: "la fecha que aparece en lo alto de la piedra", 1502: "Moctezuma II llega al poder", 1507: "último Fuego Nuevo antes de la Conquista", 1519: "llegada de Hernán Cortés", 1521: "caída de México-Tenochtitlan", 1790: "hallazgo de la Piedra del Sol", 1964: "llega al Museo Nacional de Antropología", 2027: "le tocaría un Fuego Nuevo: se cumplen 520 años (10 × 52) desde 1507" };
+function anioMexica(){
+  const y = Math.floor(+document.getElementById("yIn").value || 0), out = document.getElementById("yOut");
+  if (y < 1){ out.innerHTML = ""; return; }
+  const k = (((y - 1519) % 52) + 52) % 52, n = k % 13, p = PORT[k % 4];
+  const fuego = p[0] === "Ácatl" && n === 1;
+  out.innerHTML = `${n + 1} ${p[0]} <small>${NUMN[n]} ${p[0]} · «${n + 1} ${p[1]}»${HITOS[y] ? " · " + HITOS[y] : fuego ? " · año de Fuego Nuevo" : ""}</small>`;
+}
+document.getElementById("yGo").addEventListener("click", anioMexica);
+document.getElementById("yIn").addEventListener("keydown", e => { if (e.key === "Enter") anioMexica(); });
+document.getElementById("yChips").innerHTML = Object.keys(HITOS).map(y => `<button data-y="${y}">${y}</button>`).join("");
+document.getElementById("yChips").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b){ document.getElementById("yIn").value = b.dataset.y; anioMexica(); } });
+anioMexica();
+
+/* soles */
+(function(){
+  const S = [["4 Jaguar", 676], ["4 Viento", 364], ["4 Lluvia", 312], ["4 Agua", 676]];
+  const W = 820, sc = 640 / 676; let s = `<svg viewBox="0 0 ${W} ${S.length * 44 + 10}">`;
+  S.forEach(([n, y], i) => {
+    const yy = 8 + i * 44; s += `<text x="0" y="${yy + 19}" font-size="13" font-family="Work Sans" font-weight="600">${n}</text>`;
+    for (let j = 0; j < y / 52; j++) s += `<rect x="${f(92 + j * 52 * sc)}" y="${yy + 4}" width="${f(52 * sc - 2)}" height="24" fill="${i % 2 ? "#2e7d77" : "#a8322a"}"/>`;
+    s += `<text x="${f(96 + y * sc)}" y="${yy + 21}" font-size="12.5" font-family="Work Sans">${y} = ${y / 52} × 52</text>`;
+  });
+  document.getElementById("sunsViz").innerHTML = s + `</svg>`;
+})();
+
+/* 104 años */
+(function(){
+  const W = 820, x0 = 150, w = 650; let s = `<svg viewBox="0 0 ${W} 150">`;
+  const row = (y, n, col, lab) => { s += `<text x="0" y="${y + 15}" font-size="12.5" font-family="Work Sans" font-weight="600" fill="${col}">${lab}</text>`; for (let i = 0; i < n; i++) s += `<rect x="${f(x0 + i * w / n)}" y="${y}" width="${f(Math.max(w / n - .8, .6))}" height="20" fill="${col}" opacity="${i % 2 ? .7 : 1}"/>`; };
+  row(8, 146, "#2e7d77", "146 × 260 días"); row(44, 104, "#a8322a", "104 × 365 días"); row(80, 65, "#c9952f", "65 × 584 días (Venus)");
+  s += `<path d="M${x0},4 L${x0},106 M${x0 + w},4 L${x0 + w},106" stroke="#221d18" stroke-width="2"/>`;
+  s += `<text x="${x0 + w}" y="128" text-anchor="end" font-size="12" font-family="Work Sans">37,960 días = 104 años: las tres cuentas coinciden</text></svg>`;
+  document.getElementById("syncViz").innerHTML = s;
+})();
+
+/* geometría sobre la foto */
+const GEO = document.getElementById("geoSvg");
+const GT = {
+  circ: ["Círculos concéntricos", `<p>La composición está hecha de <b>anillos concéntricos</b>: el rostro, el glifo central, los días, las turquesas, los rayos y las serpientes. Todos comparten un mismo centro.</p><p>Es muy probable que los escultores los trazaran con una cuerda fija en el centro, como un compás gigante. En esta foto los círculos se ven algo desplazados porque la cámara está un poco por debajo de la piedra.</p>`],
+  s20: ["20 sectores de 18°", `<p>El anillo de los días divide la circunferencia en <b>20 partes iguales</b>: 360° ÷ 20 = <b>18°</b> cada una.</p><p>Dividir un círculo en 20 partes iguales sí se puede hacer con regla y compás: es el mismo problema que trazar un pentágono regular, que ya resolvían los geómetras griegos. Pero es un trazo elaborado; con una cuerda también se puede tantear hasta que las 20 partes queden iguales. No sabemos qué método usaron los escultores mexicas.</p>`],
+  s8: ["8 rayos a 45°", `<p>Los rayos del Sol apuntan a <b>8 direcciones</b> separadas 45°: los cuatro rumbos y sus puntos intermedios. Cuatro rayos son grandes y cuatro, más pequeños.</p><p>¿Cómo conviven 20 sectores con 8 rayos? Con una cuadrícula de <b>40 divisiones de 9°</b>, porque 40 es el mínimo común múltiplo de 20 y de 8: cada sector de los días ocupa 2 divisiones y cada rayo está a 5 divisiones del siguiente.</p>`],
+  s4: ["El cuadrado y el 4", `<p>Los cuatro soles anteriores están en las <b>esquinas de un cuadrado</b> inclinado 45°, alrededor del rostro. El cuatro organiza todo el centro: cuatro eras, cuatro puntos en cada recuadro, cuatro rumbos del mundo.</p><p>Con el centro, son cinco lugares: el mismo esquema del <b>quincunce</b> (cuatro puntos y uno en medio) que se repite en el anillo de turquesas.</p>`],
+  eje: ["Simetría de espejo", `<p>Si giras la piedra un cuarto de vuelta no se ve igual: arriba está la fecha 13 Caña y abajo se juntan las cabezas de las serpientes. Por eso no tiene simetría de rotación completa.</p><p>Lo que sí tiene es <b>simetría de espejo</b> respecto a un eje vertical: las dos serpientes, los rayos y los recuadros se reflejan de un lado al otro. Los detalles labrados no son idénticos, pero la estructura sí.</p>`]
+};
+function geoDraw(l){
+  let s = `<image href="piedra.jpg" x="0" y="0" width="1000" height="1000"/>`;
+  const st = `fill="none" stroke="#ffd166" stroke-width="3"`;
+  if (l === "circ") [70, 205, 250, 295, 345, 445, 472].forEach(r => { const [x, y] = cen(r); s += `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" ${st}/>`; });
+  if (l === "s20"){ [205, 250].forEach(r => { const [x, y] = cen(r); s += `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" ${st}/>`; }); for (let i = 0; i < 20; i++){ const a = i * 18; s += `<path d="M${P2(205, a)}L${P2(250, a)}" ${st}/>`; } const [tx, ty] = ptR(228, -9); s += `<text x="${f(tx)}" y="${f(ty) - 40}" fill="#ffd166" font-size="30" font-family="Work Sans" font-weight="600" text-anchor="middle">18°</text>`; }
+  if (l === "s8"){ for (let i = 0; i < 8; i++){ const a = i * 45; s += `<path d="M${P2(0, a)}L${P2(i % 2 ? 380 : 410, a)}" ${st} stroke-dasharray="${i % 2 ? "10 8" : "none"}"/>`; } for (let i = 0; i < 40; i++){ const a = i * 9; s += `<path d="M${P2(455, a)}L${P2(472, a)}" stroke="#ffd166" stroke-width="2"/>`; } }
+  if (l === "s4"){ const pts = [[624,363],[628,570],[386,570],[390,364]]; s += `<path d="M${pts.map(p => p.join(",")).join("L")}Z" ${st}/>`; pts.forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="9" fill="#ffd166"/>`); s += `<circle cx="495" cy="468" r="9" fill="#ffd166"/>`; }
+  if (l === "eje"){ s += `<path d="M${f(CX)},20 L${f(cen(472)[0])},985" stroke="#ffd166" stroke-width="4" stroke-dasharray="14 10"/><path d="M380,880 L300,880 M300,880 l16,-10 m-16,10 l16,10 M610,880 L690,880 M690,880 l-16,-10 m16,10 l-16,10" stroke="#ffd166" stroke-width="4" fill="none"/>`; }
+  GEO.innerHTML = s;
+  document.getElementById("geoTxt").innerHTML = `<h4>${GT[l][0]}</h4>${GT[l][1]}`;
+  document.querySelectorAll("#geoBtns button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+}
+document.getElementById("geoBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) geoDraw(b.dataset.l); });
+geoDraw("circ");
+
+/* índice */
+document.getElementById("mIndex").innerHTML = [...document.querySelectorAll(".m-card")].map(c => `<a href="#${c.id}" data-jump="${c.id}">${c.querySelector(".m-num").textContent}. ${c.querySelector("h3").textContent}</a>`).join("");
+document.getElementById("mIndex").addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a){ e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: "smooth" }); } });
+
 /* ═════════ Navegación ═════════ */
 function show(v){
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
@@ -442,7 +784,7 @@ function show(v){
 }
 function route(){
   const h = (location.hash || "").slice(1);
-  if (h === "historia" || h === "acerca") show(h);
+  if (h === "historia" || h === "acerca" || h === "matematicas") show(h);
   else if (h.startsWith("punto-") && P[h.slice(6)]) { show("piedra"); mostrar(h.slice(6)); }
   else show("piedra");
 }
