@@ -132,7 +132,8 @@ svg.map path.sel{stroke:var(--accent);stroke-width:3}
 .cent h4 span{font-family:"Work Sans",sans-serif;font-size:.8rem;color:var(--muted);font-weight:500;margin-left:6px}
 .note{font-size:.8rem;color:var(--muted);margin-top:14px}
 /* esperanza de vida */
-.evh{font-family:Fraunces,serif;font-weight:600;font-size:1.2rem;margin:26px 0 2px}
+.lnk{background:none;border:none;padding:0;color:var(--accent);text-decoration:underline}
+.evh{scroll-margin-top:12px;font-family:Fraunces,serif;font-weight:600;font-size:1.2rem;margin:26px 0 2px}
 .evkey{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;margin:6px 0} .evkey span{display:inline-flex;align-items:center;gap:6px}
 i.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--card)}
 i.dot.h{background:var(--accent2)} i.dot.m{background:var(--accent)}
@@ -451,14 +452,13 @@ function renderEV(out){
   const lo = 68, hi = 83, x = v => (v - lo) / (hi - lo) * 100;
   const dh = EV.h - EVS.h[i0], dm = EV.m - EVS.m[i0];
   out.innerHTML = `<h3>¿Cuántos años se vive en Nuevo León?</h3>
-    <p class="sub">Esperanza de vida al nacer. Estas cifras son <b>las oficiales de todo el estado</b>. Más abajo hay una estimación, no oficial, para cada municipio.</p>
+    <p class="sub">Esperanza de vida al nacer. Estas cifras son <b>las oficiales de todo el estado</b>. También hay una estimación, no oficial, por municipio: <button class="lnk" id="irMun">ver la comparación entre municipios ↓</button></p>
     <div class="kpis">
       <div class="kpi"><b>${EV.h.toFixed(1)}</b><span>años, hombres (${EV.anio})</span></div>
       <div class="kpi"><b>${EV.m.toFixed(1)}</b><span>años, mujeres (${EV.anio})</span></div>
       <div class="kpi"><b>${(EV.m - EV.h).toFixed(1)}</b><span>años más viven las mujeres</span></div>
       <div class="kpi"><b>${nl + 1}.º de 32</b><span>lugar de Nuevo León entre los estados, ambos sexos</span></div>
     </div>
-    ${evMunicipios()}
     <h4 class="evh">Cómo ha cambiado en el estado desde ${EVS.y[0]}</h4>
     <p class="sub">En ${EV.anio} los hombres viven ${dh.toFixed(1)} años más que en ${EVS.y[0]}, y las mujeres ${dm.toFixed(1)} más. La caída de 2020 y 2021 corresponde a la pandemia de COVID-19.</p>
     <div class="evkey"><span><i class="dot h"></i>Hombres</span><span><i class="dot m"></i>Mujeres</span><span><i class="dash"></i>Proyección, desde 2020</span></div>
@@ -469,21 +469,23 @@ function renderEV(out){
     <h4 class="evh">Nuevo León y los demás estados, ${EV.anio}</h4>
     <p class="sub">De mayor a menor esperanza de vida. El promedio nacional es de ${mx.h.toFixed(1)} años para los hombres y ${mx.m.toFixed(1)} para las mujeres. Pulsa un estado para verlo en la app de México.</p>
     <div class="bars">${s.map(e => `<a class="bar${e.id === "19" ? " me" : ""}" href="../mexico/#estado-${e.id}"><span class="lab">${e.n}</span><span class="trk dumb"><span class="ln" style="left:${x(e.h)}%;width:${x(e.m) - x(e.h)}%"></span><i class="dot h" style="left:${x(e.h)}%"></i><i class="dot m" style="left:${x(e.m)}%"></i></span><span class="val">${e.h.toFixed(1)} · ${e.m.toFixed(1)}</span></a>`).join("")}</div>
-    <p class="note">Hombres · mujeres. Escala de ${lo} a ${hi} años. Fuente: CONAPO; estimaciones hasta 2019 y proyecciones a partir de 2020.</p>`;
+    <p class="note">Hombres · mujeres. Escala de ${lo} a ${hi} años. Fuente: CONAPO; estimaciones hasta 2019 y proyecciones a partir de 2020.</p>
+    ${evMunicipios()}`;
+  document.getElementById("irMun").addEventListener("click", () => document.getElementById("evMun").scrollIntoView({ behavior: "smooth" }));
   drawEV();
 }
 function evMunicipios(){
-  const lo = 68, hi = 84, x = v => (v - lo) / (hi - lo) * 100;
+  const lo = 68, hi = 83, x = v => (v - lo) / (hi - lo) * 100;
   const tot = e => EVM[e.id].t, by = g => MUN.filter(m => EVM[m.id].g === g).sort((a, b) => tot(b) - tot(a));
   const A = by("a"), R = by("r"), C = MUN.filter(m => EVM[m.id].g === "c").sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   const dumb = (h, m) => `<span class="trk dumb"><span class="ln" style="left:${x(h)}%;width:${x(m) - x(h)}%"></span><i class="dot h" style="left:${x(h)}%"></i><i class="dot m" style="left:${x(m)}%"></i></span><span class="val">${h.toFixed(1)} · ${m.toFixed(1)}</span>`;
   const row = m => { const e = EVM[m.id]; return `<button class="bar wrapl" data-mun="${m.id}"><span class="lab">${m.nombre}${m.pob < 20000 ? "*" : ""}</span>${dumb(e.h, e.m)}</button>`; };
   const u = A[A.length - 1];
-  return `<h4 class="evh">Por municipio: una estimación académica, no oficial</h4>
-    <p class="sub">La calculó la Universidad Autónoma Chapingo para 2020, con las defunciones de 2017 a 2019, antes de la pandemia. ${A[0].nombre} tiene la más alta (${EVM[A[0].id].h.toFixed(1)} años los hombres y ${EVM[A[0].id].m.toFixed(1)} las mujeres) y ${u.nombre}, la más baja (${EVM[u.id].h.toFixed(1)} y ${EVM[u.id].m.toFixed(1)}). Pulsa un municipio para ver su ficha.</p>
+  return `<h4 class="evh" id="evMun">Los municipios de Nuevo León, 2020</h4>
+    <p class="sub">De mayor a menor esperanza de vida. Es una <b>estimación académica, no oficial</b>. La calculó la Universidad Autónoma Chapingo para 2020, con las defunciones de 2017 a 2019, antes de la pandemia. ${A[0].nombre} tiene la más alta (${EVM[A[0].id].h.toFixed(1)} años los hombres y ${EVM[A[0].id].m.toFixed(1)} las mujeres) y ${u.nombre}, la más baja (${EVM[u.id].h.toFixed(1)} y ${EVM[u.id].m.toFixed(1)}). Pulsa un municipio para ver su ficha.</p>
     <div class="evkey"><span><i class="dot h"></i>Hombres</span><span><i class="dot m"></i>Mujeres</span></div>
     <div class="bars"><div class="bar me wrapl"><span class="lab">Nuevo León, mismo método</span>${dumb(EVMNL.h, EVMNL.m)}</div>${A.map(row).join("")}</div>
-    <p class="note">* Menos de 20,000 habitantes: la cifra puede variar unos 2 años. Orden: de mayor a menor, ambos sexos. Escala de ${lo} a ${hi} años. No se debe comparar con las cifras oficiales de ${EV.anio}, porque el año y el método son distintos.</p>
+    <p class="note">* Menos de 20,000 habitantes: la cifra puede variar unos 2 años. Hombres · mujeres. Escala de ${lo} a ${hi} años. No se debe comparar con las cifras oficiales de ${EV.anio}, porque el año y el método son distintos.</p>
     <div class="cent"><h4>Con cautela: crecieron muy rápido<span>${R.length} municipios</span></h4><p class="note" style="margin:0 0 6px">Es probable que estas cifras estén infladas: se comparan las defunciones de 2017 a 2019 con la población de 2020, que ya era mucho mayor. Por eso no entran en la lista anterior.</p><div class="bars">${R.map(row).join("")}</div></div>
     <div class="cent"><h4>Sin estimación confiable<span>${C.length} municipios</span></h4><p class="note" style="margin:0 0 6px">Tienen menos de 5,000 habitantes. Con tan poca gente, unas cuantas muertes de más o de menos cambian el resultado.</p><div class="chips">${C.map(m => `<button class="chip" data-mun="${m.id}">${m.nombre} · ${fmt(m.pob)}</button>`).join("")}</div></div>`;
 }
